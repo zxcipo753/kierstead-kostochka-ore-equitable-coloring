@@ -4,7 +4,7 @@
     "id": "publication-preprint"
   },
   "publication_date": "2026-12-12",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "Zenodo",
   "creators": [
     {
@@ -55,7 +55,7 @@
       }
     }
   ],
-  "description": "Let r ≥ 3 be an integer. If the degrees at the endpoints of every edge of a finite simple graph sum to at most 2r and the graph has no equitable r-coloring, then a component is either a clique on r + 1 vertices or a complete bipartite graph with two odd shores of total size 2r. This proves Conjecture 3 of Kierstead and Kostochka for every positive order. The maximum-degree specialization gives the Chen–Lih–Wu conjecture. At order rs the proof starts with one class of size s − 1, one of size s + 1 and all others of size s. When exactly one class cannot reach the short class by moves, a matching argument forces a complete bipartite component with shores of sizes 3 and 2r − 3. Let a count the accessible classes and b the inaccessible classes. For b ≥ 2, a local count and a convex cost for exchanges determine 2a − 1 vertices on one shore. A second count with those vertices held in reserve forces 2b + 1 common neighbors.",
+  "description": "Let r ≥ 3 be an integer. A finite simple graph in which the degrees at the ends of every edge sum to at most 2r admits an equitable r-coloring unless a component is a clique of order r + 1 or a complete bipartite graph with two odd shores of total size 2r. This proves Conjecture 3 of Kierstead and Kostochka. The maximum-degree specialization gives the Chen–Lih–Wu conjecture. At order rs, start with one color class of size s − 1, one of size s + 1 and all others of size s. Let a be the maximum number of classes that can reach the short class by directed moves, and put b = r − a. For b = 1, a matching argument forces a complete bipartite component with shores of sizes 3 and 2r − 3. For b ≥ 2, a local degree count and a convex cost for exchanges identify 2a − 1 vertices with a common neighbor. Repeating the count with these vertices set aside forces 2b + 1 common neighbors and determines the second shore.",
   "subjects": [
     {
       "subject": "Equitable coloring"

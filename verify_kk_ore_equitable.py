@@ -69,13 +69,19 @@ def ore(g, r):
     need(all(len(v) + len(g[j]) <= 2 * r for v in g for j in v), "Ore")
 
 
-def proper(g, classes, equal=True):
+def proper(g, classes, r, equal=True, removal=None):
+    need(len(classes) == r, "palette size")
+    expected = set(range(len(g)))
+    if removal is not None:
+        need(removal in expected, "invalid removal")
+        expected.remove(removal)
     seen = set()
     for part in classes:
+        members = set(part)
         for v in part:
-            need(0 <= v < len(g) and v not in seen and not (g[v] & set(part)), "improper")
+            need(0 <= v < len(g) and v not in seen and not (g[v] & members), "improper")
             seen.add(v)
-    need(len(seen) == len(g), "coverage")
+    need(seen == expected, "coverage")
     if equal:
         sizes = list(map(len, classes))
         need(max(sizes) - min(sizes) <= 1, "unequal")
@@ -172,7 +178,11 @@ def test_small():
         g = graph(6, (e for j, e in enumerate(edges) if m >> j & 1))
         if any(len(row) + len(g[y]) > 6 for row in g for y in row):
             continue
-        need(perfect_pairs(g, set(range(6))) != excluded(g, 3), "order six")
+        paired_ok = perfect_pairs(g, set(range(6)))
+        need(paired_ok == balanced_search(g, 3), "order six coloring")
+        need(paired_ok != excluded(g, 3), "order six obstruction")
+        if not paired_ok:
+            counts["six-vertex obstructions"] += 1
         counts["six-vertex Ore graphs"] += 1
 
     def parts(n, low=1):
@@ -217,7 +227,7 @@ def test_shores():
             need(excluded(g, r) == bool(m % 2), "shore recognition")
             left, right = list(range(m)), list(range(m, 2*r))
             if not m % 2:
-                proper(g, paired(left) + paired(right))
+                proper(g, paired(left) + paired(right), r)
             else:
                 # Removing one edge, adjoining an isolate and doubling the component.
                 if len(right) == 1:
@@ -225,24 +235,24 @@ def test_shores():
                 g2 = [s.copy() for s in g]
                 g2[left[0]].remove(right[0])
                 g2[right[0]].remove(left[0])
-                proper(g2, [[left[0], right[0]]] + paired(left[1:]) + paired(right[1:]))
+                proper(g2, [[left[0], right[0]]] + paired(left[1:]) + paired(right[1:]), r)
                 classes = [left[:1], right[:3]] + paired(left[1:]) + paired(right[3:])
                 plus = [z[:] for z in classes]
                 plus[0].append(2*r)
-                proper(biclique(r, m, 1), plus)
+                proper(biclique(r, m, 1), plus, r)
                 g3 = g + [{x + 2*r for x in row} for row in g]
                 double = [part + [x + 2*r for x in classes[1-i if i < 2 else i]]
                           for i, part in enumerate(classes)]
-                proper(g3, double)
+                proper(g3, double, r)
                 for removal in (0, m):
                     a = [x for x in range(m) if x != removal]
                     b = [x for x in range(m, 2*r) if x != removal]
                     if not len(a) % 2:
                         a, b = b, a
                     repair = [a[:1]] + paired(a[1:]) + paired(b)
-                    need(len(repair) == r and sorted(map(len, repair)) == [1]+[2]*(r-1),
-                         "damaged biclique")
-                    need(all(not (g[x] & set(c)) for c in repair for x in c), "repair edges")
+                    proper(g, repair, r, removal=removal)
+                    need(sorted(map(len, repair)) == [1]+[2]*(r-1), "damaged biclique")
+                    counts["biclique vertex repairs"] += 1
             counts["complete bipartite examples"] += 1
         # Every possible inaccessible side in the pair obstruction.
         for b in range(1, r):
@@ -250,7 +260,7 @@ def test_shores():
             g = biclique(r, m)
             classes = [list(range(m, m+1))] + paired(list(range(m+1, 2*r)))
             classes += [[0, 1, 2]] + paired(list(range(3, m)))
-            proper(g, classes, False)
+            proper(g, classes, r, equal=False)
             acc = {0}
             for unused in range(r):
                 acc |= {i for i, c in enumerate(classes)
@@ -358,7 +368,7 @@ def test_single():
             n = 2*length
             g = graph(n, ((i, i+1) for i in range(n-1)))
             p, q = list(range(0, n, 2)), list(range(1, n, 2))
-            proper(g, [q, p])
+            proper(g, [q, p], 2)
             for i in range(1, n, 2):
                 # Preceding segment after exporting its adjacent odd vertex.
                 need(len([x for x in p if x < i]) == 1+len([x for x in q if x < i]),
@@ -758,7 +768,7 @@ def example_test():
             need(not excluded(g, r), "unexpected exception")
             near = [[x[0], u[0]]] + [p+[z] for p, z in zip(paired(x[1:]), u[1:])]
             near += [y[:3]+[v[0]]] + [p+[z] for p, z in zip(paired(y[3:]), v[1:])]
-            proper(g, near, False)
+            proper(g, near, r, equal=False)
             need(len(near) == r and sorted(map(len, near)) == [2]+[3]*(r-2)+[4],
                  "near sizes")
             block = set(y+v)
@@ -769,7 +779,7 @@ def example_test():
                 need(len(marked) == 2 and sum(len(g[z] & block)-2*b for z in marked) == 2,
                      "local equality")
             pairs = [[x[0], y[0]]] + paired(x[1:]) + paired(y[1:])
-            proper(g, [p+[z] for p, z in zip(pairs, v+u)])
+            proper(g, [p+[z] for p, z in zip(pairs, v+u)], r)
             counts["repairable equality examples"] += 1
 
 
@@ -858,6 +868,24 @@ def require_paths(out, live):
     need(reached_exits(out, live) == (1 << len(out))-1, "blocked exit")
 
 
+def check_exit_mask(out, live, claimed):
+    # Search forward from each source independently of the reverse closure.
+    exact = 0
+    for source in range(len(out)):
+        seen = {source}
+        stack = [source]
+        while stack:
+            v = stack.pop()
+            if live & (1 << v):
+                exact |= 1 << source
+                break
+            for w in range(len(out)):
+                if out[v] & (1 << w) and w not in seen:
+                    seen.add(w)
+                    stack.append(w)
+    need(claimed == exact, "exit mask", out, live, claimed, exact)
+
+
 def test_access_changes():
     # All directed internal graphs on at most four group classes and all
     # surviving sets of direct exits. The small helper is outside the mask.
@@ -868,6 +896,7 @@ def test_access_changes():
         for out in product(*choices):
             for live in range(full+1):
                 reached = reached_exits(out, live)
+                check_exit_mask(out, live, reached)
                 failed = full ^ reached
                 need(not (live & failed), "unexpected surviving donor")
                 for i, row in enumerate(out):
@@ -876,18 +905,6 @@ def test_access_changes():
                 if failed:
                     counts["closed failed groups"] += 1
                     continue
-                # Depth-first search from each possible destination of
-                # a helper member. One surviving return arc suffices.
-                for dest in range(g):
-                    visited = {dest}
-                    front = [dest]
-                    while front and not (live >> front[-1] & 1):
-                        row = out[front.pop()]
-                        for t in range(g):
-                            if t not in visited and (row >> t & 1):
-                                front.append(t)
-                                visited.add(t)
-                    need(front, "no return path")
                 counts["surviving exit patterns"] += 1
     for d in range(1, 201):
         for j in range(1, d+1):
@@ -904,9 +921,9 @@ def test_replay():
     # and the cycle has length > 3, it can stay solo. An additional port
     # at the center can join only a piece outside the cycle.
     for n in range(3, 26, 2):
+        cycle = [(i, (i+1) % n) for i in range(n)]
         for u in range(1, n-1):
             pair = {u, u+1}
-            cycle = [(i, (i+1) % n) for i in range(n)]
             g = graph(n+1, cycle+[(x, n) for x in pair])
             ends = pair-g[0]
             need(bool(ends) == (n > 3), "triangle stop criterion")
@@ -917,14 +934,20 @@ def test_replay():
                  "cycle opening edge count")
             need(component(g, 0, active) == active, "broken cycle disconnected")
             counts["cycle pair openings"] += 1
-        # On a supposed incoming pair edge whose old endpoint is 1,
-        # the broken hard cycle still contains the deficient predecessor 0.
+        # Either end of the old path may depart. The new insertion sees
+        # that end and its mate, but cannot repair the degree at 0.
+        for departing, mate in ((1, 2), (n-1, n-2)):
+            g = graph(n+1, cycle+[(n, departing), (n, mate)])
+            left = set(range(n+1)) - {departing}
+            need(component(g, n, left) == left and len(g[0] & left) == 1,
+                 "attaching to damaged cycle")
+            counts["triangle mate orientations"] += 1
         for nport in range(2, n):
-            g = graph(n+1, [(i, (i+1) % n) for i in range(n)]+[(n, nport)])
+            g = graph(n+1, cycle+[(n, nport)])
             left = set(range(n+1)) - {1}
             need(0 in component(g, n, left) and len(g[0] & left) == 1,
                  "attaching to damaged cycle")
-            counts["forbidden triangle arrivals"] += 1
+            counts["damaged cycle attachments"] += 1
     # Reversal of an initial helper exchange at an odd cycle. A continuation
     # starts at end 1. Only the far end may have an extra edge to the root.
     for n in range(3, 56, 2):
@@ -1095,7 +1118,7 @@ def balanced_search(g, r):
 
     if not place(0):
         return False
-    proper(g, [[j for j, c in enumerate(colors) if i == c] for i in range(r)])
+    proper(g, [[j for j, c in enumerate(colors) if i == c] for i in range(r)], r)
     return True
 
 
@@ -1141,6 +1164,74 @@ def local_candidates():
             counts["star tails"] += 1
 
 
+def decode_chain(g, b, original, helpers, target_degree, last):
+    """Recover a history from the original incidences and the last ordered edge."""
+    backward = []
+    used = set()
+    u, z = last
+    while True:
+        need(u in original and z in helpers-used and z in g[u], "invalid last edge")
+        backward.append((u, z))
+        used.add(z)
+        if target_degree[u] >= 2:
+            return backward[::-1]
+        need(target_degree[u] == 1, "missing target")
+        prior = (g[u] & helpers) - {z}
+        need(len(prior) == 1, "predecessor ambiguity")
+        p = next(iter(prior))
+        if b >= 3:
+            inside = (g[u] & original) | {u}
+            need(len(inside) == b and inside <= g[p], "clique contacts")
+        else:
+            path = {u}
+            here = u
+            while True:
+                choices = {v for v in (g[here] & original)-path if target_degree[v] == 1}
+                if not choices:
+                    break
+                need(len(choices) == 1, "ambiguous continuation")
+                here = next(iter(choices))
+                path.add(here)
+            inside = {u, here}
+            need(len(inside) == 2 and inside <= g[p], "closing vertices")
+        entering = (g[p] & original)-inside
+        need(len(entering) == 1, "previous departure")
+        u, z = next(iter(entering)), p
+
+
+def check_chain(g, b, original, helpers, target_degree, history):
+    payer, helper = original.copy(), helpers.copy()
+    root = history[0][0]
+    used = set()
+    for j, (u, p) in enumerate(history):
+        need(u in payer and g[u] & helper == {p}, "helper solo")
+        payer.remove(u)
+        payer.add(p)
+        helper.remove(p)
+        helper.add(u)
+        if j+1 < len(history):
+            part = component(g, p, payer)
+            nxt = history[j+1][0]
+            need(nxt in part & g[p] and root not in g[nxt], "ineligible departure")
+            need(all(len(g[x] & payer) == b for x in part), "saturation")
+            piece = component(g, nxt, original-{root})
+            need(part == piece | {p} and not used & piece, "fresh hard component")
+            used.update(piece)
+    decoded = decode_chain(g, b, original, helpers, target_degree, history[-1])
+    need(decoded == history, "reverse reconstruction", history, decoded)
+    return payer
+
+
+def shared_recipient():
+    # The two possible departures after the first exchange see the same
+    # unused helper vertex. Their ordered last edges distinguish the histories.
+    g = graph(5, [(0, 3), (1, 2), (1, 3), (2, 3), (1, 4), (2, 4)])
+    for u in (1, 2):
+        payer = check_chain(g, 2, {0, 1, 2}, {3, 4}, [2, 1, 1], [(0, 3), (u, 4)])
+        need(sorted(len(g[v] & payer) for v in payer) == [1, 1, 2], "ordinary path")
+        counts["shared recipient histories"] += 1
+
+
 def chain_trials():
     # A root, a sequence of clique pieces or even paths and an endpoint.
     # Simulate the swaps and reconstruct the preceding edges in reverse.
@@ -1169,49 +1260,11 @@ def chain_trials():
                         if extra:
                             edges.append((0, pieces[where][-1]))
                         g = graph(m+n+1, edges)
-                        payer = original.copy()
-                        h = helpers.copy()
-                        history = []
-                        u = 0
-                        for j in range(n+1):
-                            p = m+j
-                            need(g[u] & h == {p}, "helper solo")
-                            payer.remove(u)
-                            payer.add(p)
-                            h.remove(p)
-                            h.add(u)
-                            history.append((u, p))
-                            if j < n:
-                                part = component(g, p, payer)
-                                need(part == set(pieces[j]) | {p}, "fresh hard component")
-                                need(all(len(g[x] & payer) == b for x in part), "saturation")
-                                u = pieces[j][0]
-                        recovered = [history[-1]]
-                        while recovered[-1][0]:
-                            q, z = recovered[-1]
-                            prior = (g[q] & helpers)-{z}
-                            need(len(prior) == 1, "predecessor ambiguity")
-                            p = next(iter(prior))
-                            if b >= 3:
-                                near = (g[q] & original) | {q}
-                            else:
-                                # Follow the unique path only through target solos.
-                                # In generated chains label 0 doubles at X.
-                                target_contacts = {v: 1+(v == 0) for v in original}
-                                prev, here = None, q
-                                while True:
-                                    choices = [v for v in g[here] & original
-                                               if v != prev and target_contacts[v] == 1]
-                                    if not choices:
-                                        break
-                                    need(len(choices) == 1, "ambiguous continuation")
-                                    prev, here = here, choices[0]
-                                near = {q, here}
-                                need(len(near) == 2 and near <= g[p], "closing vertices")
-                            entering = (g[p] & original)-near
-                            need(len(entering) == 1, "root ambiguity")
-                            recovered.append((next(iter(entering)), p))
-                        need(recovered[::-1] == history, "reverse reconstruction")
+                        target_degree = {v: 1 for v in original}
+                        target_degree[0] = 2
+                        history = [(0, m)] + [(path[0], m+j+1)
+                                              for j, path in enumerate(pieces)]
+                        check_chain(g, b, original, helpers, target_degree, history)
                         counts["decoded hard chains"] += 1
 
 
@@ -1231,7 +1284,7 @@ def mixed_shores():
             b = odd_classes(r, j)
             b[0], b[1] = b[1], b[0]
             ore(g, r)
-            proper(g, [x + [v+2*r for v in y] for x, y in zip(a, b)])
+            proper(g, [x + [v+2*r for v in y] for x, y in zip(a, b)], r)
             counts["mixed odd biclique pairs"] += 1
 
 
@@ -1252,46 +1305,128 @@ def shorten(g, x, y):
         g[v].add(u)
 
 
-def replay_orders():
-    # Delete adjacent pairs of a path in all orders, allowing a shortened
-    # edge to be used by a later pair. A substituted pair has a pendant end.
-    def orders(path):
-        if not path:
-            yield ()
-        for i in range(len(path)-1):
-            for rest in orders(path[:i] + path[i+2:]):
-                yield ((path[i], path[i+1]),) + rest
+def check_deleted(g, x, y):
+    need(not g[x] and not g[y], "undeleted pair", x, y)
+    need(all(x not in row and y not in row for row in g), "dangling pair", x, y)
 
+
+def orders(path, cycle=False):
+    # A two-vertex remainder has just one edge even on a shortened cycle.
+    if not path:
+        yield ()
+        return
+    for i in range(len(path)-1):
+        for rest in orders(path[:i] + path[i+2:], cycle):
+            yield ((path[i], path[i+1]),) + rest
+    if cycle and len(path) > 2:
+        for rest in orders(path[1:-1], True):
+            yield ((path[-1], path[0]),) + rest
+
+
+def replay_orders():
     for n in range(2, 13, 2):
         edges = [(i, i+1) for i in range(n-1)]
+        tail = [(x+3, y+3) for x, y in edges]
         for seq in orders(tuple(range(n))):
             g = graph(n, edges)
             for x, y in seq:
                 shorten(g, x, y)
+            need(not any(g), "residual path edge")
             counts["prescribed path orders"] += 1
-            # The pair 0,1 is appended at the left of a path on 3,...,n+2.
-            # Vertex 2 separates the pieces and never belongs to a pair.
             # Replace the pendant end 0 by n+3 and omit the root 2.
-            tail = [(x+3, y+3) for x, y in edges]
             for attach in (0, 1):
                 h = graph(n+5, [(n+3, 1)] + ([(1, n+4)] if attach else []) + tail)
                 old = graph(n+3, [(0, 1), (1, 2), (2, 3)] + tail)
                 for j, (x, y) in enumerate(seq):
                     if j == len(seq) // 2:
                         shorten(old, 0, 1)
+                        need(h[n+3] == {1} and h[1] == ({n+3, n+4} if attach else {n+3}),
+                             "missing substituted pair")
                         shorten(h, n+3, 1)
+                        check_deleted(h, n+3, 1)
+                        need(not h[n+4], "retained attachment")
                     shorten(old, x+3, y+3)
                     shorten(h, x+3, y+3)
                     for t in range(3, n+3):
                         need(old[t]-{2} == h[t], "shortening changed retained path")
+                need(not any(h) and not any(old), "residual replay edge")
                 counts["pendant substitutions"] += 1
+
+
+def double_replays():
+    # Two prescribed triangles, then an ordinary insertion z. Interleave the
+    # two changed pairs with all deletions on a disjoint path or even cycle.
+    for n in range(2, 9, 2):
+        tail = tuple(range(5, 5+n))
+        p, q, z = n+5, n+6, n+7
+        original = set(range(p))
+        for cycle in (False, True):
+            if cycle and n == 2:
+                continue
+            base = list(zip(tail, tail[1:]))
+            if cycle:
+                base.append((tail[-1], tail[0]))
+            for (x, y), (u, w) in product(((1, 2), (2, 1)), ((3, 4), (4, 3))):
+                pairs = [(p, y), (q, w)]
+                edges = base + [(0, p), (x, y), (u, w), (p, x), (p, y),
+                                (x, q), (q, u), (q, w), (u, z)]
+                # Only the original multiplicities at the target enter recovery.
+                degree = {i: 1 for i in original}
+                degree[0] = 3
+                for port in ([None, y, w] if cycle else [None, y, w, tail[0]]):
+                    g = graph(z+1, edges + ([] if port is None else [(z, port)]))
+                    payer = check_chain(g, 2, original, {p, q, z}, degree,
+                                        [(0, p), (x, q), (u, z)])
+                    final = [row & payer if v in payer else set() for v, row in enumerate(g)]
+                    need(payer == {p, y, q, w, z} | set(tail), "double exchange")
+                    counts["double substitution histories"] += 1
+                    for order in orders(tail, cycle):
+                        for i, j in permutations(range(len(order)+2), 2):
+                            h = [row.copy() for row in final]
+                            choices = iter(order)
+                            active = payer.copy()
+                            for step in range(len(order)+2):
+                                if step in (i, j):
+                                    a, b = pairs[int(step == j)]
+                                    need(h[a] == {b} and a in h[b], "missing substituted pair")
+                                else:
+                                    a, b = next(choices)
+                                    if b not in g[a]:
+                                        counts["shortened edges replayed"] += 1
+                                need({a, b} <= active, "repeated deletion")
+                                shorten(h, a, b)
+                                active -= {a, b}
+                                check_deleted(h, a, b)
+                                # An independent description of the entire residual
+                                # graph follows the original order of the survivors.
+                                left = [v for v in tail if v in active]
+                                expected = list(zip(left, left[1:]))
+                                if cycle and len(left) > 2:
+                                    expected.append((left[-1], left[0]))
+                                expected.extend((l, r) for l, r in pairs if l in active)
+                                if port == tail[0] and left:
+                                    expected.append((z, left[0]))
+                                elif port in (y, w) and port in active:
+                                    expected.append((z, port))
+                                need(h == graph(z+1, expected), "incorrect replay prefix")
+                            need(active == {z} and not any(h), "double replay remainder")
+                            counts["double substitution orders"] += 1
 
 
 def run_controls():
     reject("Ore", ore, biclique(4, 1), 3)
+    reject("Ore", ore, graph(7, [(0, i) for i in range(1, 7)]), 3)
+    reject("loss of one unit", check_deficit, 3, 3, 6, 0, False)
+    reject("exit mask", check_exit_mask, (0, 0), 0, 1)
+    need(reached_exits((0, 0), 0) == 0, "false reachable name")
+    reject("palette size", proper, biclique(3, 3), [[v] for v in range(6)], 3)
+    reject("coverage", proper, graph(4), [[0, 1], [2]], 2, True, 0)
+    reject("improper", proper, graph(4), [[0, 1], [1]], 2, True, 3)
+    reject("undeleted pair", check_deleted, graph(3, [(0, 1), (1, 2)]), 0, 1)
+    reject("dangling pair", check_deleted, [set(), set(), {1}], 0, 1)
     reject("odd shore", paired, [0, 1, 2])
-    reject("improper", proper, graph(4, [(0, 1)]), [[0, 1], [2, 3]])
-    reject("unequal", proper, graph(4), [[0, 1, 2], [3]])
+    reject("improper", proper, graph(4, [(0, 1)]), [[0, 1], [2, 3]], 2)
+    reject("unequal", proper, graph(4), [[0, 1, 2], [3]], 2)
     reject("no representatives", require_sdr, [{0, 2}, {0, 2}, {0, 2}])
     reject("no representatives", require_sdr, [{0, 1}, {0, 1}, {0, 1}, {2, 3}])
     reject("no equal bipartition", require_two, biclique(2, 1), set(range(4)))
@@ -1308,18 +1443,38 @@ def run_controls():
     reject("lost prescribed edge", shorten, graph(3, [(0, 2)]), 0, 1)
     reject("coincident ports", shorten, graph(3, [(0, 1), (0, 2), (1, 2)]), 0, 1)
     reject("excess ports", shorten, graph(4, [(0, 1), (0, 2), (0, 3)]), 0, 1)
-    reject("coverage", proper, graph(4), [[0, 1], [2]])
-    need(len(rejected) == 20, "control count")
+    reject("coverage", proper, graph(4), [[0, 1], [2]], 2)
+    need(len(rejected) == 28, "control count")
+
+
+def check_totals():
+    # Catch a skipped family or a truncated loop even if every case visited passed.
+    expected = {
+        "six-vertex Ore graphs": 13349, "six-vertex obstructions": 46,
+        "complete bipartite examples": 896, "biclique vertex repairs": 924,
+        "convex cost identities": 54694, "deficit cost identities": 3772,
+        "symbolic polynomial identities": 4,
+        "surviving exit patterns": 46905, "closed failed groups": 19161,
+        "decoded hard chains": 1662, "shared recipient histories": 2,
+        "triangle mate orientations": 24, "prescribed path orders": 11464,
+        "pendant substitutions": 22928, "double substitution histories": 100,
+        "double substitution orders": 131328, "shortened edges replayed": 120032,
+    }
+    for key, total in expected.items():
+        need(counts[key] == total, "unexpected coverage", key, counts[key], total)
 
 
 def main():
     audit = source_check()
     run_controls()
     coefficient_tests()
+    test_shores()
     local_candidates()
     mixed_shores()
     chain_trials()
+    shared_recipient()
     replay_orders()
+    double_replays()
     test_replay()
     test_cost()
     test_access_changes()
@@ -1329,7 +1484,6 @@ def main():
     test_higher()
     test_bipartite_witness()
     test_small()
-    test_shores()
     test_merges()
     test_access()
     test_single()
@@ -1337,6 +1491,7 @@ def main():
     test_pairs()
     test_multigraph()
     test_reserve()
+    check_totals()
     print("AST", audit)
     for k in sorted(counts):
         print(k, counts[k])

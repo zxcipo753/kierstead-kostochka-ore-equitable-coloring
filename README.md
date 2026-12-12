@@ -1,6 +1,6 @@
 # Proof of the Kierstead–Kostochka Ore-Type Equitable Coloring Conjecture
 
-**Peiwei Wu and Qian Peng** · December 12, 2026  
+**Peiwei Wu and Qian Peng** · Version 1.1.0 · December 12, 2026  
 [Read the preprint](main.pdf) · [LaTeX source](main.tex) · [Supplementary Python program](verify_kk_ore_equitable.py)
 
 ## The result
@@ -16,11 +16,11 @@ At order $rs$ a near coloring has one class of size $s-1$, one of size $s+1$, an
 | Sections | Argument |
 | --- | --- |
 | 1–2 | Padding reduces all orders to multiples of $r$. Moving a single uncolored vertex produces the near coloring. |
-| 3–5 | When $b=1$, switching balanced paths and choosing a matching forces $K_{3,2r-3}$. |
-| 6–7 | Removing saturated exceptions and lifting colorings through deleted cliques gives the surplus of two in (7). The case $a=1$ is eliminated. |
-| 8–10 | A convex cost compares exchanges through other classes. Lemma 8.1 separates successive saturated components. Figure 1 shows why an ordinary final insertion needs separate treatment. Section 9 and Figure 2 give the two-color stop and the replay of prescribed triangle deletions. |
-| 11–12 | The paths to the vacancy restrict how many exchanges can be lost. Two witnesses per full accessible class and one vertex of the short class have a common neighbor. The single full class when $a=2$ needs just one surviving exit. |
-| 13 | The minimum permits a permutation of the reserved vertices. Freeness at that minimum and a second count give the odd shores $2a-1$ and $2b+1$. |
+| 3–5 | When $b=1$, balanced path switches and a matching force a common triple in Lemma 5.1 and then a component $K_{3,2r-3}$. |
+| 6–7 | After exceptional bicliques are removed, a count using restored cliques gives the surplus of two in (7) and excludes $a=1$. |
+| 8–10 | Lemma 8.1 counts departing payers. Figure 1 shows how a final insertion can meet a damaged component. Figure 2 distinguishes the two triangle operations. Lemma 10.1 recovers each history from its last ordered edge and bounds its multiplicity. |
+| 11–12 | Table 1 lists the helper choices and fixed data for (12). The paths to the vacancy limit the loss of runs. When $a=2$ one surviving exit suffices. |
+| 13 | With the reserve fixed, the comparison proves (18). Allowing the reserve to move in the final count forces $2b+1$ common neighbors of its $2a-1$ vertices. |
 
 ## Reproduction
 
@@ -40,25 +40,32 @@ python3 -W error -I -B verify_kk_ore_equitable.py > "$out/normal"
 python3 -W error -I -B -O verify_kk_ore_equitable.py > "$out/optimized"
 cmp "$out/normal" "$out/optimized"
 cat "$out/normal"
+python3 -I -B -c 'import hashlib, sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())' < "$out/normal"
 ```
 
-With CPython 3.9.7 both runs produced byte-identical output starting with `AST 0/0/0/0` and ending with `semantic negatives rejected 20` and `PASS`. The four counts cover dynamic execution or import calls, assertions, pass statements and bare exception handlers. The audit also rejects true division, floating or complex literals and imports outside its standard-library allowlist.
+On CPython 3.9.7 the two runs gave identical output, beginning with `AST 0/0/0/0` and ending with `semantic negatives rejected 28` and `PASS`. The four counts cover dynamic execution or import calls, assertions, `pass` statements and bare exception handlers. The syntax audit also rejects true division, floating or complex literals and imports outside the standard-library allowlist.
+
+The SHA-256 digest of the common output is `90bd2783037483f231bfb78db05fd23aaf5df8028773ab07f4f4bddee1fbb5d8`.
 
 | Check | Coverage |
 | --- | --- |
-| Algebra | Symbolic coefficient comparisons for the two cases of (13) and the two lost-run polynomials. Exact rational checks of 54,694 cost profiles and 3,772 deficit profiles. |
-| Small graphs and parity | All 32,768 labeled six-vertex graphs considered, including 13,349 satisfying the Ore bound for three colors. All 896 ordered biclique splits for $3\le r\le30$, with constructions for edge deletion, an isolate and doubled odd components. A further 168 pairs use distinct odd splits. |
-| Local recoloring | 739,320 deficient set systems, 125,283 common clique lifts, 1,662 generated exchange chains decoded backwards, 11,464 prescribed path deletion orders and 22,928 substitutions of pendant pairs. |
-| Access and reserves | All internal digraphs on one through four group names with all surviving exit sets. Finite reserve allocations and 78 colorable examples attaining the local bound. |
+| Algebra | Four integer polynomial identities, comprising the two cases of (13) and the two lost-run formulas. Exact rational comparisons cover 54,694 cost profiles and 3,772 deficit profiles. |
+| Six vertices | Of all 32,768 labeled graphs, 13,349 satisfy the three-color degree bound. Complement matching and an independent coloring search agree on all of them, including 46 failures of equitable colorability. |
+| Bicliques | 896 ordered splits for $3\le r\le30$, including 924 vertex-deletion repairs of odd splits. The checker requires exactly $r$ classes and checks every surviving vertex identity. Another 168 examples pair distinct odd splits. |
+| Matchings and lifts | 739,320 deficient set systems and 125,283 common clique lifts. |
+| Exchanges | 1,662 generated chains of disjoint pieces decoded from their last ordered edges and original contacts. Two further histories have different departures with a common recipient. Both orientations of the triangle argument are tested at 12 odd cycle lengths. |
+| Prescribed deletions | 11,464 complete orders on even paths through order 12. In 22,928 comparisons a single pendant pair is replaced beside the path, with or without an extra attachment. Each comparison checks deletion of the replacement and the remaining edges. |
+| Two substitutions | 100 local histories and 131,328 interleavings with path or even-cycle deletions through order eight, including 120,032 uses of shortened edges. The entire residual graph is compared after each step. |
+| Access and reserves | Independent forward searches verify the exact reachability masks for 66,066 exit patterns on one to four names, including 19,161 failures. Separate tests cover finite reserve allocations and 78 colorable examples attaining the local bound. |
 
-The graph families overlap. The program also exercises auxiliary matching and multigraph constructions. The induction, the general exchanges, the preservation of exits and membership in the minimizing families are proved in the manuscript. The program supplies finite tests and exact algebraic comparisons.
+The 28 negative controls include the first forbidden degree sum $2r+1$, a deficit of exactly $-1$, an undeleted pair, a false reachable name and a partition into too many colors. The program also checks expected case counts in the main regression families.
 
-The SHA-256 digest of the common output is `e6c87d52aafda90bb601b08bc9653092907fbb84624362637b1d1f4939f30c8a`.
+These families overlap. The generated exchanges model local incidences. The manuscript proves separation for arbitrary histories, replay in the changing graph, preservation of exits, endpoint multiplicities and membership in the minimizing families.
 
 ## Authors and citation
 
-- [Qian Peng](https://orcid.org/0009-0009-2486-2485), corresponding author · [qianpeng@student.unimelb.edu.au](mailto:qianpeng@student.unimelb.edu.au)
 - [Peiwei Wu](https://orcid.org/0009-0008-3096-1669)
+- [Qian Peng](https://orcid.org/0009-0009-2486-2485), corresponding author · [qianpeng@student.unimelb.edu.au](mailto:qianpeng@student.unimelb.edu.au)
 
 MSC 2020 · 05C15. The [citation file](CITATION.cff) gives the preferred manuscript citation. The [deposit metadata](.zenodo.json) lists the related papers.
 
