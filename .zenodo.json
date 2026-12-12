@@ -1,0 +1,127 @@
+{
+  "title": "Proof of the Kierstead–Kostochka Ore-Type Equitable Coloring Conjecture",
+  "resource_type": {
+    "id": "publication-preprint"
+  },
+  "publication_date": "2026-12-12",
+  "version": "1.0.0",
+  "publisher": "Zenodo",
+  "creators": [
+    {
+      "person_or_org": {
+        "type": "personal",
+        "given_name": "Peiwei",
+        "family_name": "Wu",
+        "identifiers": [
+          {
+            "scheme": "orcid",
+            "identifier": "0009-0008-3096-1669"
+          }
+        ]
+      },
+      "affiliations": []
+    },
+    {
+      "person_or_org": {
+        "type": "personal",
+        "given_name": "Qian",
+        "family_name": "Peng",
+        "identifiers": [
+          {
+            "scheme": "orcid",
+            "identifier": "0009-0009-2486-2485"
+          }
+        ]
+      },
+      "affiliations": []
+    }
+  ],
+  "contributors": [
+    {
+      "person_or_org": {
+        "type": "personal",
+        "given_name": "Qian",
+        "family_name": "Peng",
+        "identifiers": [
+          {
+            "scheme": "orcid",
+            "identifier": "0009-0009-2486-2485"
+          }
+        ]
+      },
+      "affiliations": [],
+      "role": {
+        "id": "contactperson"
+      }
+    }
+  ],
+  "description": "Let r ≥ 3 be an integer. If the degrees at the endpoints of every edge of a finite simple graph sum to at most 2r and the graph has no equitable r-coloring, then a component is either a clique on r + 1 vertices or a complete bipartite graph with two odd shores of total size 2r. This proves Conjecture 3 of Kierstead and Kostochka for every positive order. The maximum-degree specialization gives the Chen–Lih–Wu conjecture. At order rs the proof starts with one class of size s − 1, one of size s + 1 and all others of size s. When exactly one class cannot reach the short class by moves, a matching argument forces a complete bipartite component with shores of sizes 3 and 2r − 3. Let a count the accessible classes and b the inaccessible classes. For b ≥ 2, a local count and a convex cost for exchanges determine 2a − 1 vertices on one shore. A second count with those vertices held in reserve forces 2b + 1 common neighbors.",
+  "subjects": [
+    {
+      "subject": "Equitable coloring"
+    },
+    {
+      "subject": "Ore degree"
+    },
+    {
+      "subject": "Kierstead–Kostochka conjecture"
+    },
+    {
+      "subject": "Chen–Lih–Wu conjecture"
+    },
+    {
+      "subject": "Graph packing"
+    },
+    {
+      "subject": "Clique factors"
+    },
+    {
+      "subject": "05C15"
+    }
+  ],
+  "languages": [
+    {
+      "id": "eng"
+    }
+  ],
+  "rights": [
+    {
+      "id": "cc-by-4.0"
+    },
+    {
+      "id": "mit"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.1016/j.jctb.2007.07.003",
+      "scheme": "doi",
+      "relation_type": {
+        "id": "cites"
+      },
+      "resource_type": {
+        "id": "publication-article"
+      }
+    },
+    {
+      "identifier": "10.48550/arXiv.2511.03957",
+      "scheme": "doi",
+      "relation_type": {
+        "id": "cites"
+      },
+      "resource_type": {
+        "id": "publication-preprint"
+      }
+    },
+    {
+      "identifier": "10.5281/zenodo.25111902",
+      "scheme": "doi",
+      "relation_type": {
+        "id": "cites"
+      },
+      "resource_type": {
+        "id": "publication-preprint"
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "Please cite the preprint in preferred-citation when using this work."
+type: software
+title: "Proof of the Kierstead–Kostochka Ore-Type Equitable Coloring Conjecture"
+version: "1.0.0"
+date-released: "2026-12-12"
+authors:
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+contact:
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+keywords:
+  - equitable coloring
+  - Ore degree
+  - Kierstead–Kostochka conjecture
+  - Chen–Lih–Wu conjecture
+  - graph packing
+  - clique factors
+  - "05C15"
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "Proof of the Kierstead–Kostochka Ore-Type Equitable Coloring Conjecture"
+  authors:
+    - family-names: Wu
+      given-names: Peiwei
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+    - family-names: Peng
+      given-names: Qian
+      email: qianpeng@student.unimelb.edu.au
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+  year: 2026
+  version: "1.0.0"
+  date-released: "2026-12-12"
+  license: CC-BY-4.0
+  filename: "main.pdf"
