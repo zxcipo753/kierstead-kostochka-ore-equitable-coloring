@@ -22,21 +22,46 @@ PACKAGE = "KKOre"
 AUDIT = PACKAGE + ".Audit"
 VERSION = "4.35.0"
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
-FORBIDDEN = re.compile(r"\b(?:sorry|admit|axiom|native_decide|sorryAx|unsafe|implemented_by|extern)\b")
+FORBIDDEN = re.compile(r"\b(?:sorry|admit|axiom|native_decide|sorryAx|unsafe|implemented_by|extern)\b|\bset_option\s+linter\.")
 PRINT = re.compile(r"^#print axioms ([.\w]+)$", re.MULTILINE)
 AXIOMS = re.compile(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]")
 EMPTY = re.compile(r"'([^']+)' does not depend on any axioms")
 TOOLS = ("lean", "leanexport", "leanchecker", "leanchecker-paranoid", "nanoda_bin")
 
-MAIN_TARGETS = [
-    "KKOre.kierstead_kostochka_ore",
-    "KKOre.chen_lih_wu",
-    "KKOre.kierstead_kostochka_2008_thm1",
-    "KKOre.Audit.spec_gate_kierstead_kostochka_ore",
-    "KKOre.Audit.spec_gate_chen_lih_wu",
-    "KKOre.Audit.spec_gate_kierstead_kostochka_2008_thm1",
-    "KKOre.Audit.verified_bundle",
-]
+HEADLINES = (
+    "kierstead_kostochka_ore",
+    "chen_lih_wu",
+    "kierstead_kostochka_2008_thm1",
+    "disconnected_exact_criterion",
+    "equal_coloring_iff_kr_factor_ge_6",
+    "prescribed_monochromatic_edges",
+    "set_aside_hall_allocation",
+    "degree_sequence_clique_criterion",
+    "clsw_conjecture_sufficient",
+    "clsw_conjecture_r3",
+    "one_vertex_exact_obstruction",
+    "one_vertex_tightness_k1_2r_sub_1",
+    "one_vertex_tightness_k3_2r_sub_3",
+)
+MAIN_TARGETS = ([f"KKOre.{n}" for n in HEADLINES] +
+                [f"KKOre.Audit.spec_gate_{n}" for n in HEADLINES] +
+                ["KKOre.Audit.verified_bundle"])
+PINS = {
+    "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
+    "lakefile.toml": "8b81ea2fc8b701fece5ea320ec04c736227bcf3f3b3675d6e3ecf48e4339d3bf",
+    "lake-manifest.json": "49e193a1d7cb7b333872157e57c562e181362cd545073d5f49f4e075293ad51d",
+}
+ORIGINAL_DECLARATIONS = (
+    "ffa39e28a38eac90c07c7535fb4f9d82a884f09c19a36107e0175fc1da35d2e2",
+    "0c7855a4c797b0ed92077f9e50b4c12bca58a2faf0a5130d9f67deaa671a7dcd",
+    "46eecd51f91ec10b6e8a2c312425891cd4f2ce7850d461c71587e20f3c11ae6c",
+    "9f3c5d96d70da86d144a6f082521abd3cbd091a22d8b26d4f40aa5f0bb8461d8",
+    "c04ccab723d08f3baeeecc7198206f79d2e2adb7ec0b1a9e45aae8b18689e45c",
+    "12191894388c90e8600f9414710790e71ca621dcf6e3eb162b2947dae308f41d",
+    "aac1796bbb0f8853ebd1304b967e9b656a7c0e415d88191ff4123f14269ac985",
+    "32e7240af0e3601453c919a30c9f4408d5f6ec4a4934f380caa72d3d1777d806",
+    "186fafbb1e8ceced26fd363d385e54833a4cb60f63fcd8b2350d556aa62cb8f9",
+)
 
 
 def require(condition, message):
@@ -59,6 +84,95 @@ def checked(cmd, env, *, stdin=None):
     return proc.stdout
 
 
+def expanded_statement(body):
+    """Expand the two abbreviations used in the additional statements for a source comparison."""
+    for graph, bound in (
+        ("G", "2 * r"), ("H", "2 * b"), ("H", "0"), ("H", "2 * r - 1"), ("H", "2 * r - 2"),
+        ("(G.induce (Zᶜ : Set V))", "2 * (r - Z.card)"),
+        ("(G.induce ({x}ᶜ : Set V))", "2 * r - 2"),
+    ):
+        body = body.replace(f"HasOreDegreeLe {graph} ({bound})",
+                            f"(∀ u v, {graph}.Adj u v → {graph}.degree u + {graph}.degree v ≤ ({bound}))")
+    for r in ("r", "3"):
+        body = body.replace(f"IsEquitableColoring G {r} c",
+                            f"((∀ u v, G.Adj u v → c u ≠ c v) ∧ ∀ i j : Fin {r}, "
+                            "(Finset.univ.filter (fun v => c v = i)).card ≤ "
+                            "(Finset.univ.filter (fun v => c v = j)).card + 1)")
+    return "(" + " ".join(body.split()) + ")"
+
+
+def inventory():
+    for name, expected in PINS.items():
+        require(sha256(ROOT / name) == expected, f"Changed pinned file: {name}")
+    spec, main, audit = ((ROOT / PACKAGE / name).read_text(encoding="utf-8")
+                         for name in ("SpecGate.lean", "Main.lean", "Audit.lean"))
+    require(Counter(PRINT.findall(audit)) == Counter(MAIN_TARGETS),
+            "Missing, duplicated or unexpected audit targets")
+    bundle = audit.split("theorem verified_bundle.{u} :", 1)[1].split("end KKOre.Audit")[0]
+    for name in HEADLINES:
+        target = name if "_tightness_" in name else name + ".{u}"
+        require(spec.count(f"def {target} : Prop :=") == 1, f"Missing statement: {name}")
+        require(main.count(f"theorem {target} : KKOre.SpecGate.{target} :=") == 1,
+                f"Missing exact export: {name}")
+        heading = f"theorem spec_gate_{target} :"
+        require(audit.count(heading) == 1, f"Missing or duplicated gate: {name}")
+        gate = audit.split(heading, 1)[1].split("\n\n", 1)[0]
+        lhs, rhs = gate.strip().split(" =", 1)
+        require(lhs == f"KKOre.SpecGate.{target}" and "KKOre." not in rhs
+                and "SpecGate." not in rhs and "HasOreDegreeLe" not in rhs
+                and "IsEquitableColoring" not in rhs and re.search(r":=\s*rfl\s*$", rhs),
+                f"Expected expanded definitional check: {name}")
+        if name in HEADLINES[3:]:
+            body = spec.split(f"def {target} : Prop :=", 1)[1].split("\n\n", 1)[0]
+            require(expanded_statement(body) == " ".join(rhs.rsplit(":=", 1)[0].split()),
+                    f"Expanded source mismatch: {name}")
+        for key in (f"KKOre.SpecGate.{target}", f"KKOre.{target}"):
+            require(bundle.count(key) == 1, f"Missing bundle entry: {key}")
+    for i, (content, prefix) in enumerate(((spec, "def "), (main, "theorem "),
+                                           (audit, "theorem spec_gate_"))):
+        for j, name in enumerate(HEADLINES[:3]):
+            decl = content[content.index(prefix + name + ".{u}"):].split("\n\n", 1)[0]
+            require(hashlib.sha256(decl.encode()).hexdigest() == ORIGINAL_DECLARATIONS[3*i+j],
+                    f"Original declaration changed: {prefix}{name}")
+
+
+def check_delimiters(name, lines):
+    """Check the bracket pairs used in these sources, skipping comments and strings."""
+    closing = dict(zip("([{⟨", ")]}⟩"))
+    stack = []
+    block_depth = 0
+    for number, line in enumerate(lines, 1):
+        pos = 0
+        while pos < len(line):
+            pair = line[pos:pos + 2]
+            if pair == "/-":
+                block_depth += 1
+                pos += 2
+                continue
+            if block_depth:
+                if pair == "-/":
+                    block_depth -= 1
+                    pos += 2
+                else:
+                    pos += 1
+                continue
+            if pair == "--":
+                break
+            ch = line[pos]
+            pos += 1
+            if ch == '"':
+                while pos < len(line) and line[pos] != '"':
+                    pos += 2 if line[pos] == "\\" else 1
+                pos += 1
+            elif ch in closing:
+                stack.append((closing[ch], number))
+            elif ch in closing.values():
+                require(stack and stack[-1][0] == ch, f"{name}:{number}: unexpected {ch}")
+                stack.pop()
+    require(not stack, f"{name}: unmatched brackets (expected closer, opening line): {stack}")
+    require(not block_depth, f"{name}: unterminated comment")
+
+
 def source_audit():
     files = sorted(p for p in ROOT.rglob("*.lean")
                    if not {".lake", ".git"}.intersection(p.relative_to(ROOT).parts))
@@ -66,14 +180,19 @@ def source_audit():
     for path in files:
         lines = path.read_text(encoding="utf-8").splitlines()
         name = str(path.relative_to(ROOT))
+        require(lines and lines[0] == "module" and
+                any(line.startswith("public import ") for line in lines) and
+                "@[expose] public section" in lines, f"Bad module header: {name}")
         counts[name] = len(lines)
         digests[name] = sha256(path)
+        check_delimiters(name, lines)
         for number, line in enumerate(lines, 1):
             # Ignore pure comments when scanning for forbidden keywords, except still scan code lines strictly
             code_part = line.split("--", 1)[0]
             if FORBIDDEN.search(code_part):
                 findings.append(f"{name}:{number}: {line.strip()}")
     require(not findings, "\n".join(findings))
+    inventory()
     require((ROOT / "lean-toolchain").read_text().strip() == "leanprover/lean4:v" + VERSION,
             "Unexpected Lean toolchain pin")
     return {
@@ -167,6 +286,8 @@ def replay(label, cmd, env):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--static-only", action="store_true",
+                        help="Check only source, pins and declaration inventory without invoking Lean or Lake.")
     parser.add_argument("--fresh", action="store_true", help="Also recheck Audit from scratch with leanchecker --fresh.")
     parser.add_argument("--threads", type=int, default=4, help="Rust nanoda_bin checker threads.")
     parser.add_argument("--json-out", type=Path, default=ROOT / "audit_report.json")
@@ -178,6 +299,13 @@ def main():
     if hasattr(sys, "set_int_max_str_digits"):
         sys.set_int_max_str_digits(0)
     started = time.monotonic()
+    report = source_audit()
+    print(f"Source audit passed for {report['file_count']} files, {report['total_lines']} lines.")
+    print(f"{len(HEADLINES)} headlines, {len(HEADLINES)} rfl gates, "
+          f"{len(MAIN_TARGETS)} targets, {report['forbidden_constructs']} forbidden constructs.")
+    if args.static_only:
+        print("Static only. No compilation, proof export, axiom inspection or kernel replay.")
+        return
     env = dict(os.environ)
     elan = Path(env.get("ELAN_HOME") or Path.home() / ".elan")
     env["PATH"] = str(elan / "bin") + os.pathsep + env.get("PATH", "")
@@ -190,8 +318,6 @@ def main():
         require(resolved and Path(resolved).is_file(), "Missing binary " + name)
         bins[name] = resolved
 
-    report = source_audit()
-    print(f"Source audit passed for {report['file_count']} files, {report['total_lines']} lines.", flush=True)
     t = time.monotonic()
     checked([lake, "--wfail", "build", PACKAGE], env)
     report["build"] = {"exit_code": 0, "warnings": 0, "seconds": elapsed(t)}

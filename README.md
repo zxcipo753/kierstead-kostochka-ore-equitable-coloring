@@ -1,32 +1,42 @@
 # Proof of the Kierstead–Kostochka Ore-Type Equitable Coloring Conjecture
 
-**Peiwei Wu and Qian Peng** · Version 2.0.1 · December 13, 2026  
-[Read the preprint](main.pdf) · [LaTeX source](main.tex) · [Lean 4 formalization](lean/) · [Supplementary Python program](verify_kk_ore_equitable.py)
+**Peiwei Wu and Qian Peng** · Version 2.1.0 · December 14, 2026  
+[Release v2.1.0](https://github.com/zxcipo753/kierstead-kostochka-ore-equitable-coloring/releases/tag/v2.1.0) · [Zenodo concept DOI 10.5281/zenodo.25112948](https://doi.org/10.5281/zenodo.25112948) · [Read the preprint](main.pdf) · [LaTeX source](main.tex) · [Lean 4 formalization](lean/) · [Supplementary Python program](verify_kk_ore_equitable.py)
 
-## Lean 4 Formalization (100% End-to-End Quadruple-Kernel Verified)
+> **Lean 4.35.0 + Mathlib Full-Paper Formalization Verified (`lake --wfail build`, `leanchecker`, `leanchecker-paranoid`, Rust `nanoda_bin` — 4/4 PASS):** 100% zero-hypothesis end-to-end formalization of **all 13 exported theorems** of the paper under [`lean/`](lean/) (`42` files, `48,780` lines, `0 sorry`, `0 admit`, `0` custom axioms, `0 native_decide`, `0 unsafe`, `0` warnings; `27/27` audited targets = `13` theorems + `13` native Mathlib `rfl` Spec-Gates + `KKOre.Audit.verified_bundle`; standard axioms `[propext, Classical.choice, Quot.sound]` only; replayed over `19,427` exported declarations / `13,303` theorems by `leanchecker`, `leanchecker-paranoid`, and independent Rust kernel `nanoda_bin` with `0` errors).
 
-All main theorems of the preprint are formally machine-checked end to end in **Lean 4 (`leanprover/lean4:v4.35.0`)** across **25 Lean files (43,055 lines)** with **`0 sorry`**, **`0 admit`**, **`0 custom axioms`**, **`0 native_decide`**, **`0 unsafe`**, and **`0` compiler warnings**. Every exported declaration depends solely on the three standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and passes independent quadruple-kernel verification across all **18,183 exported declarations**:
+## Lean 4 Formalization (100% Full-Paper Zero-Hypothesis Quadruple-Kernel Verified)
+
+All 13 exported theorems of the preprint — the main Ore-type equitable coloring theorem, the Chen–Lih–Wu and Kierstead–Kostochka Theorem 1 corollaries, the disconnected-graph exact criterion and $K_r$-factor characterization for $r \ge 6$, prescribed monochromatic edges, set-aside Hall-capacity allocation, the degree-sequence clique criterion, the CLSW sufficient conditions and full $r = 3$ closure, and the one-vertex exact obstruction with both tightness witnesses — are formally machine-checked end to end with zero extra hypotheses in **Lean 4 (`leanprover/lean4:v4.35.0`)** across **42 Lean files (48,780 lines)** with **`0 sorry`**, **`0 admit`**, **`0 custom axioms`**, **`0 native_decide`**, **`0 unsafe`**, and **`0` compiler warnings**. Every exported declaration depends solely on the three standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and passes independent quadruple-kernel verification across all **19,427 exported declarations (13,303 theorems)**:
 
 | Checker | Scope | Result | Time |
 | --- | --- | --- | --- |
-| `lake --wfail build KKOre` (`lean4:v4.35.0`) | All 25 Lean files (43,055 lines) | PASS (0 warnings) | 1.72 s (cached) |
-| `leanchecker --from-export` | All 18,183 exported declarations | PASS (0 errors) | 66.90 s |
-| `leanchecker-paranoid --from-export` | All 18,183 exported declarations | PASS (0 errors) | 84.15 s |
-| Rust `nanoda_bin` (4 threads) | All 18,183 exported declarations | PASS (0 errors) | 17.87 s |
+| `lake --wfail build KKOre` (`lean4:v4.35.0`) | All 42 Lean files (48,780 lines) | PASS (0 warnings) | 2.06 s (cached) |
+| `leanchecker --from-export` | All 19,427 exported declarations | PASS (0 errors) | 79.95 s |
+| `leanchecker-paranoid --from-export` | All 19,427 exported declarations | PASS (0 errors) | 110.41 s |
+| Rust `nanoda_bin` (4 threads) | All 19,427 exported declarations (13,303 theorems) | PASS (0 errors) | 21.24 s |
 
-### Verified Main Declarations and `rfl` Specification Gates
+### Verified Full-Paper Declarations (13 Theorems + 13 `rfl` Spec-Gates + Bundle = 27/27 Targets)
 
-| Declaration | Role | Source | Axioms |
+| Declaration | Paper Result | Proof Module / Export | `rfl` Spec-Gate |
 | --- | --- | --- | --- |
-| `KKOre.kierstead_kostochka_ore` | Main Theorem (Kierstead–Kostochka Conjecture 3, $r \ge 3$) | [Main.lean](lean/KKOre/Main.lean) | `propext`, `Classical.choice`, `Quot.sound` |
-| `KKOre.chen_lih_wu` | Corollary (Chen–Lih–Wu Conjecture, $r \ge 3$) | [Main.lean](lean/KKOre/Main.lean) | `propext`, `Classical.choice`, `Quot.sound` |
-| `KKOre.kierstead_kostochka_2008_thm1` | Corollary (Kierstead–Kostochka Theorem 1, $r \ge 2$) | [Main.lean](lean/KKOre/Main.lean) | `propext`, `Classical.choice`, `Quot.sound` |
-| `KKOre.Audit.spec_gate_kierstead_kostochka_ore` | Definitional `rfl` equivalence to expanded Mathlib statement | [Audit.lean](lean/KKOre/Audit.lean) | `propext`, `Classical.choice`, `Quot.sound` |
-| `KKOre.Audit.spec_gate_chen_lih_wu` | Definitional `rfl` equivalence to expanded Mathlib statement | [Audit.lean](lean/KKOre/Audit.lean) | `propext`, `Classical.choice`, `Quot.sound` |
-| `KKOre.Audit.spec_gate_kierstead_kostochka_2008_thm1` | Definitional `rfl` equivalence to expanded Mathlib statement | [Audit.lean](lean/KKOre/Audit.lean) | `propext`, `Classical.choice`, `Quot.sound` |
-| `KKOre.Audit.verified_bundle` | Combined conjunction of all three main theorems | [Audit.lean](lean/KKOre/Audit.lean) | `propext`, `Classical.choice`, `Quot.sound` |
+| `KKOre.kierstead_kostochka_ore` | Main Theorem (Kierstead–Kostochka Conjecture 3, $r \ge 3$) | [Main.lean](lean/KKOre/Main.lean) | `spec_gate_kierstead_kostochka_ore` |
+| `KKOre.chen_lih_wu` | Corollary (Chen–Lih–Wu Conjecture, $r \ge 3$) | [Corollaries.lean](lean/KKOre/Corollaries.lean) · [Main.lean](lean/KKOre/Main.lean) | `spec_gate_chen_lih_wu` |
+| `KKOre.kierstead_kostochka_2008_thm1` | Corollary (Kierstead–Kostochka Theorem 1, $r \ge 2$) | [Corollaries.lean](lean/KKOre/Corollaries.lean) · [Main.lean](lean/KKOre/Main.lean) | `spec_gate_kierstead_kostochka_2008_thm1` |
+| `KKOre.disconnected_exact_criterion` | Corollary (Disconnected graphs exact failure criterion, $r \ge 3$) | [Exact.lean](lean/KKOre/Exact.lean) · [Main.lean](lean/KKOre/Main.lean) | `spec_gate_disconnected_exact_criterion` |
+| `KKOre.equal_coloring_iff_kr_factor_ge_6` | Corollary (Equal colorings iff $K_r$-factor for $r \ge 6$) | [Exact.lean](lean/KKOre/Exact.lean) · [Main.lean](lean/KKOre/Main.lean) | `spec_gate_equal_coloring_iff_kr_factor_ge_6` |
+| `KKOre.prescribed_monochromatic_edges` | Prescribed monochromatic edges & minimum $\max\{1, c\}$ | [Prescribe.lean](lean/KKOre/Prescribe.lean) · [Main.lean](lean/KKOre/Main.lean) | `spec_gate_prescribed_monochromatic_edges` |
+| `KKOre.set_aside_hall_allocation` | Proposition 14.1 (Set-aside Hall-capacity allocation) | [Allocation.lean](lean/KKOre/Allocation.lean) · [Main.lean](lean/KKOre/Main.lean) | `spec_gate_set_aside_hall_allocation` |
+| `KKOre.degree_sequence_clique_criterion` | Corollary 14.2 (Degree-sequence clique criterion) | [Sequence.lean](lean/KKOre/Sequence.lean) · [Main.lean](lean/KKOre/Main.lean) | `spec_gate_degree_sequence_clique_criterion` |
+| `KKOre.clsw_conjecture_sufficient` | Proposition 14.3 (CLSW degree-sequence sufficient conditions) | [CLSW.lean](lean/KKOre/CLSW.lean) · [Main.lean](lean/KKOre/Main.lean) | `spec_gate_clsw_conjecture_sufficient` |
+| `KKOre.clsw_conjecture_r3` | Proposition 14.3 (Full CLSW conjecture for $r = 3$, all orders) | [CLSW.lean](lean/KKOre/CLSW.lean) · [Main.lean](lean/KKOre/Main.lean) | `spec_gate_clsw_conjecture_r3` |
+| `KKOre.one_vertex_exact_obstruction` | Corollary 14.4 (Exact one-vertex obstruction characterization) | [Cone.lean](lean/KKOre/Cone.lean) · [Main.lean](lean/KKOre/Main.lean) | `spec_gate_one_vertex_exact_obstruction` |
+| `KKOre.one_vertex_tightness_k1_2r_sub_1` | Corollary 14.4 tightness witness ($K_{1,2r-1}$) | [Parity.lean](lean/KKOre/Parity.lean) · [Main.lean](lean/KKOre/Main.lean) | `spec_gate_one_vertex_tightness_k1_2r_sub_1` |
+| `KKOre.one_vertex_tightness_k3_2r_sub_3` | Corollary 14.4 tightness witness ($K_{3,2r-3}$) | [Parity.lean](lean/KKOre/Parity.lean) · [Main.lean](lean/KKOre/Main.lean) | `spec_gate_one_vertex_tightness_k3_2r_sub_3` |
 
-Audit artifacts tracked in `lean/`: [lean_audit_report.json](lean/lean_audit_report.json), [nanoda_report.txt](lean/nanoda_report.txt), [axioms_report.txt](lean/axioms_report.txt), and [check_lean.py](lean/check_lean.py). The complete standalone kernel-replay archive `kk_ore_export.ndjson.gz` (34 MiB, SHA-256 `f14b38aa8bb902406b45256190d8e2811ee330d817e07ad8b67c76d894e94c52`; uncompressed NDJSON SHA-256 `d568fea6e8a10d1e953205a652250a91f4b1ddb4a971b8751b2dc8c7dd5f4ffb`) is attached to the GitHub Release and Zenodo deposit.
+All 13 `KKOre.Audit.spec_gate_*` definitional `rfl` gates and the combined conjunction `KKOre.Audit.verified_bundle` live in [Audit.lean](lean/KKOre/Audit.lean), and all 27 audited targets depend solely on `propext`, `Classical.choice`, and `Quot.sound`.
+
+Audit artifacts tracked in `lean/`: [lean_audit_report.json](lean/lean_audit_report.json), [nanoda_report.txt](lean/nanoda_report.txt), [axioms_report.txt](lean/axioms_report.txt), and [check_lean.py](lean/check_lean.py). The complete standalone kernel-replay archive `kkore_v201_export.ndjson.gz` (39.1 MB, SHA-256 `a32829d60a7ce425c79e59edca171d49bfa542788c379e36533aa6a7953fa230`; uncompressed NDJSON SHA-256 `f4ed1653a4dfb64dd6b7e2b9f15502c1cdf881d536876122b44a2f6747dd34fe`) is attached to the [GitHub Release v2.1.0](https://github.com/zxcipo753/kierstead-kostochka-ore-equitable-coloring/releases/tag/v2.1.0).
 
 ### Reproducing the Lean 4 Build and Quadruple-Kernel Audit
 
@@ -37,15 +47,15 @@ python3 check_lean.py \
   --json-out lean_audit_report.json \
   --nanoda-out nanoda_report.txt \
   --axioms-out axioms_report.txt \
-  --archive kk_ore_export.ndjson.gz
+  --archive kkore_v201_export.ndjson.gz
 ```
 
-To replay the published standalone export `kk_ore_export.ndjson.gz` directly without rebuilding Mathlib:
+To replay the published standalone export `kkore_v201_export.ndjson.gz` directly without rebuilding Mathlib:
 
 ```sh
-gunzip -k kk_ore_export.ndjson.gz
-leanchecker --from-export kk_ore_export.ndjson
-leanchecker-paranoid --from-export kk_ore_export.ndjson
+gunzip -k kkore_v201_export.ndjson.gz
+leanchecker --from-export kkore_v201_export.ndjson
+leanchecker-paranoid --from-export kkore_v201_export.ndjson
 ```
 
 ## The result

@@ -1,16 +1,16 @@
 KKOre Quadruple-Kernel & nanoda_bin Verification Report
 =======================================================
 Lean version: 4.35.0
-Export SHA-256: d568fea6e8a10d1e953205a652250a91f4b1ddb4a971b8751b2dc8c7dd5f4ffb
-Exported targets: KKOre.Audit.spec_gate_chen_lih_wu, KKOre.Audit.spec_gate_kierstead_kostochka_2008_thm1, KKOre.Audit.spec_gate_kierstead_kostochka_ore, KKOre.Audit.verified_bundle, KKOre.chen_lih_wu, KKOre.kierstead_kostochka_2008_thm1, KKOre.kierstead_kostochka_ore
+Export SHA-256: f4ed1653a4dfb64dd6b7e2b9f15502c1cdf881d536876122b44a2f6747dd34fe
+Exported targets: KKOre.Audit.spec_gate_chen_lih_wu, KKOre.Audit.spec_gate_clsw_conjecture_r3, KKOre.Audit.spec_gate_clsw_conjecture_sufficient, KKOre.Audit.spec_gate_degree_sequence_clique_criterion, KKOre.Audit.spec_gate_disconnected_exact_criterion, KKOre.Audit.spec_gate_equal_coloring_iff_kr_factor_ge_6, KKOre.Audit.spec_gate_kierstead_kostochka_2008_thm1, KKOre.Audit.spec_gate_kierstead_kostochka_ore, KKOre.Audit.spec_gate_one_vertex_exact_obstruction, KKOre.Audit.spec_gate_one_vertex_tightness_k1_2r_sub_1, KKOre.Audit.spec_gate_one_vertex_tightness_k3_2r_sub_3, KKOre.Audit.spec_gate_prescribed_monochromatic_edges, KKOre.Audit.spec_gate_set_aside_hall_allocation, KKOre.Audit.verified_bundle, KKOre.chen_lih_wu, KKOre.clsw_conjecture_r3, KKOre.clsw_conjecture_sufficient, KKOre.degree_sequence_clique_criterion, KKOre.disconnected_exact_criterion, KKOre.equal_coloring_iff_kr_factor_ge_6, KKOre.kierstead_kostochka_2008_thm1, KKOre.kierstead_kostochka_ore, KKOre.one_vertex_exact_obstruction, KKOre.one_vertex_tightness_k1_2r_sub_1, KKOre.one_vertex_tightness_k3_2r_sub_3, KKOre.prescribed_monochromatic_edges, KKOre.set_aside_hall_allocation
 Exported axioms: Classical.choice, Quot.sound, propext
-Total exported declarations: 18183
-leanchecker --from-export: PASS (66.9s)
-leanchecker-paranoid --from-export: PASS (84.15s)
-nanoda_bin: PASS (17.87s) — axiom propext {a b : Prop} : Iff a b → Eq a b
+Total exported declarations: 19427
+leanchecker --from-export: PASS (79.95s)
+leanchecker-paranoid --from-export: PASS (110.41s)
+nanoda_bin: PASS (21.24s) — axiom propext {a b : Prop} : Iff a b → Eq a b
 
 axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
 
 axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
 
-Checked 18183 declarations with no errors
+Checked 19427 declarations with no errors

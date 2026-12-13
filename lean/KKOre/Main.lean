@@ -3,6 +3,7 @@ module
 public import KKOre.ShortClass
 public import KKOre.Reserve
 public import KKOre.Corollaries
+public import KKOre.Exact
 public import Mathlib.Tactic.Linarith
 
 /-!
@@ -242,5 +243,35 @@ For `r ≥ 2`, every finite simple graph `G` with `θ(G) ≤ 2r + 1` admits an e
 `(r + 1)`-coloring. -/
 theorem kierstead_kostochka_2008_thm1.{u} : KKOre.SpecGate.kierstead_kostochka_2008_thm1.{u} :=
   kierstead_kostochka_2008_thm1_of_ore.{u} kierstead_kostochka_ore.{u}
+
+theorem disconnected_exact_criterion.{u} : KKOre.SpecGate.disconnected_exact_criterion.{u} :=
+  Full.exact_criterion.{u} kierstead_kostochka_ore.{u}
+
+theorem equal_coloring_iff_kr_factor_ge_6.{u} : KKOre.SpecGate.equal_coloring_iff_kr_factor_ge_6.{u} :=
+  Full.factor_criterion.{u} kierstead_kostochka_ore.{u}
+
+theorem prescribed_monochromatic_edges.{u} : KKOre.SpecGate.prescribed_monochromatic_edges.{u} :=
+  Full.prescribe.{u} kierstead_kostochka_ore.{u}
+
+theorem set_aside_hall_allocation.{u} : KKOre.SpecGate.set_aside_hall_allocation.{u} :=
+  Full.set_aside.{u} kierstead_kostochka_ore.{u}
+
+theorem degree_sequence_clique_criterion.{u} : KKOre.SpecGate.degree_sequence_clique_criterion.{u} :=
+  Full.sequence.{u} kierstead_kostochka_ore.{u}
+
+theorem clsw_conjecture_sufficient.{u} : KKOre.SpecGate.clsw_conjecture_sufficient.{u} :=
+  Full.clsw.{u} kierstead_kostochka_ore.{u}
+
+theorem clsw_conjecture_r3.{u} : KKOre.SpecGate.clsw_conjecture_r3.{u} :=
+  Full.clsw_three.{u} kierstead_kostochka_ore.{u}
+
+theorem one_vertex_exact_obstruction.{u} : KKOre.SpecGate.one_vertex_exact_obstruction.{u} :=
+  Full.one_vertex.{u} kierstead_kostochka_ore.{u}
+
+theorem one_vertex_tightness_k1_2r_sub_1 : KKOre.SpecGate.one_vertex_tightness_k1_2r_sub_1 :=
+  Full.tight_star
+
+theorem one_vertex_tightness_k3_2r_sub_3 : KKOre.SpecGate.one_vertex_tightness_k3_2r_sub_3 :=
+  Full.tight_three
 
 end KKOre

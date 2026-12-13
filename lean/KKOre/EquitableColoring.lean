@@ -1,3 +1,8 @@
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
+public import Mathlib.Data.Set.Equitable
+
 /-
 Copyright (c) 2026 Formal Papers Authors. All rights reserved.
 Released under the Apache License, Version 2.0 (see LICENSE in
@@ -13,10 +18,6 @@ Adaptations for `CLW` (`leanprover/lean4:v4.35.0`):
   core `SimpleGraph.Coloring.IsEquitable` and `SimpleGraph.EquitablyColorable`
   API and exact fiber bounds.
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
-public import Mathlib.Data.Set.Equitable
 
 /-!
 # Equitable Graph Colorings and Exact Fiber Bounds

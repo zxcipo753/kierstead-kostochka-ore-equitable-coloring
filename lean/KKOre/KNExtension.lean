@@ -1,12 +1,13 @@
-/-
-Copyright (c) 2026 Qian Peng, Peiwei Wu. All rights reserved.
-Released under the Apache License v2.0 as described in the file LICENSE.
--/
 module
 
 public import KKOre.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Clique
+
+/-
+Copyright (c) 2026 Qian Peng, Peiwei Wu. All rights reserved.
+Released under the Apache License v2.0 as described in the file LICENSE.
+-/
 
 /-!
 # Kostochka–Nakprasit Vertex Extension Lemma (`[KN05]` Theorem 2)

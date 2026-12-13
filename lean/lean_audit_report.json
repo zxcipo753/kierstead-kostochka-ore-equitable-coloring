@@ -1,7 +1,32 @@
 {
-  "archive_sha256": "f14b38aa8bb902406b45256190d8e2811ee330d817e07ad8b67c76d894e94c52",
+  "archive_sha256": "a32829d60a7ce425c79e59edca171d49bfa542788c379e36533aa6a7953fa230",
   "axioms": {
     "KKOre.Audit.spec_gate_chen_lih_wu": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.Audit.spec_gate_clsw_conjecture_r3": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.Audit.spec_gate_clsw_conjecture_sufficient": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.Audit.spec_gate_degree_sequence_clique_criterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.Audit.spec_gate_disconnected_exact_criterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.Audit.spec_gate_equal_coloring_iff_kr_factor_ge_6": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -16,12 +41,62 @@
       "Quot.sound",
       "propext"
     ],
+    "KKOre.Audit.spec_gate_one_vertex_exact_obstruction": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.Audit.spec_gate_one_vertex_tightness_k1_2r_sub_1": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.Audit.spec_gate_one_vertex_tightness_k3_2r_sub_3": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.Audit.spec_gate_prescribed_monochromatic_edges": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.Audit.spec_gate_set_aside_hall_allocation": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "KKOre.Audit.verified_bundle": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "KKOre.chen_lih_wu": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.clsw_conjecture_r3": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.clsw_conjecture_sufficient": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.degree_sequence_clique_criterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.disconnected_exact_criterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.equal_coloring_iff_kr_factor_ge_6": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -35,22 +110,67 @@
       "Classical.choice",
       "Quot.sound",
       "propext"
+    ],
+    "KKOre.one_vertex_exact_obstruction": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.one_vertex_tightness_k1_2r_sub_1": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.one_vertex_tightness_k3_2r_sub_3": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.prescribed_monochromatic_edges": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "KKOre.set_aside_hall_allocation": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
     ]
   },
   "build": {
     "exit_code": 0,
-    "seconds": 1.72,
+    "seconds": 2.06,
     "warnings": 0
   },
-  "elapsed_seconds": 243.18,
+  "elapsed_seconds": 305.56,
   "explicit_audit_targets": [
     "KKOre.Audit.spec_gate_chen_lih_wu",
+    "KKOre.Audit.spec_gate_clsw_conjecture_r3",
+    "KKOre.Audit.spec_gate_clsw_conjecture_sufficient",
+    "KKOre.Audit.spec_gate_degree_sequence_clique_criterion",
+    "KKOre.Audit.spec_gate_disconnected_exact_criterion",
+    "KKOre.Audit.spec_gate_equal_coloring_iff_kr_factor_ge_6",
     "KKOre.Audit.spec_gate_kierstead_kostochka_2008_thm1",
     "KKOre.Audit.spec_gate_kierstead_kostochka_ore",
+    "KKOre.Audit.spec_gate_one_vertex_exact_obstruction",
+    "KKOre.Audit.spec_gate_one_vertex_tightness_k1_2r_sub_1",
+    "KKOre.Audit.spec_gate_one_vertex_tightness_k3_2r_sub_3",
+    "KKOre.Audit.spec_gate_prescribed_monochromatic_edges",
+    "KKOre.Audit.spec_gate_set_aside_hall_allocation",
     "KKOre.Audit.verified_bundle",
     "KKOre.chen_lih_wu",
+    "KKOre.clsw_conjecture_r3",
+    "KKOre.clsw_conjecture_sufficient",
+    "KKOre.degree_sequence_clique_criterion",
+    "KKOre.disconnected_exact_criterion",
+    "KKOre.equal_coloring_iff_kr_factor_ge_6",
     "KKOre.kierstead_kostochka_2008_thm1",
-    "KKOre.kierstead_kostochka_ore"
+    "KKOre.kierstead_kostochka_ore",
+    "KKOre.one_vertex_exact_obstruction",
+    "KKOre.one_vertex_tightness_k1_2r_sub_1",
+    "KKOre.one_vertex_tightness_k3_2r_sub_3",
+    "KKOre.prescribed_monochromatic_edges",
+    "KKOre.set_aside_hall_allocation"
   ],
   "export": {
     "axioms": [
@@ -58,16 +178,16 @@
       "Quot.sound",
       "propext"
     ],
-    "bytes": 230650579,
+    "bytes": 251921709,
     "decl_counts": {
       "axiom": 3,
-      "ctors": 581,
-      "def": 4361,
+      "ctors": 585,
+      "def": 4512,
       "opaque": 2,
       "quot": 4,
-      "recs": 506,
-      "thm": 12222,
-      "types": 504
+      "recs": 510,
+      "thm": 13303,
+      "types": 508
     },
     "exporter": {
       "name": "lean4export",
@@ -78,93 +198,147 @@
     },
     "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
     "lean_version": "4.35.0",
-    "lines": 4383133,
-    "seconds": 32.51,
-    "sha256": "d568fea6e8a10d1e953205a652250a91f4b1ddb4a971b8751b2dc8c7dd5f4ffb",
+    "lines": 4786205,
+    "seconds": 45.24,
+    "sha256": "f4ed1653a4dfb64dd6b7e2b9f15502c1cdf881d536876122b44a2f6747dd34fe",
     "targets": [
       "KKOre.Audit.spec_gate_chen_lih_wu",
+      "KKOre.Audit.spec_gate_clsw_conjecture_r3",
+      "KKOre.Audit.spec_gate_clsw_conjecture_sufficient",
+      "KKOre.Audit.spec_gate_degree_sequence_clique_criterion",
+      "KKOre.Audit.spec_gate_disconnected_exact_criterion",
+      "KKOre.Audit.spec_gate_equal_coloring_iff_kr_factor_ge_6",
       "KKOre.Audit.spec_gate_kierstead_kostochka_2008_thm1",
       "KKOre.Audit.spec_gate_kierstead_kostochka_ore",
+      "KKOre.Audit.spec_gate_one_vertex_exact_obstruction",
+      "KKOre.Audit.spec_gate_one_vertex_tightness_k1_2r_sub_1",
+      "KKOre.Audit.spec_gate_one_vertex_tightness_k3_2r_sub_3",
+      "KKOre.Audit.spec_gate_prescribed_monochromatic_edges",
+      "KKOre.Audit.spec_gate_set_aside_hall_allocation",
       "KKOre.Audit.verified_bundle",
       "KKOre.chen_lih_wu",
+      "KKOre.clsw_conjecture_r3",
+      "KKOre.clsw_conjecture_sufficient",
+      "KKOre.degree_sequence_clique_criterion",
+      "KKOre.disconnected_exact_criterion",
+      "KKOre.equal_coloring_iff_kr_factor_ge_6",
       "KKOre.kierstead_kostochka_2008_thm1",
-      "KKOre.kierstead_kostochka_ore"
+      "KKOre.kierstead_kostochka_ore",
+      "KKOre.one_vertex_exact_obstruction",
+      "KKOre.one_vertex_tightness_k1_2r_sub_1",
+      "KKOre.one_vertex_tightness_k3_2r_sub_3",
+      "KKOre.prescribed_monochromatic_edges",
+      "KKOre.set_aside_hall_allocation"
     ],
-    "total_exported_decls": 18183
+    "total_exported_decls": 19427
   },
-  "file_count": 25,
+  "file_count": 42,
   "forbidden_constructs": 0,
   "leanchecker-paranoid_from_export": {
     "exit_code": 0,
     "output": "Lean default kernel accepts the solution",
-    "seconds": 84.15
+    "seconds": 110.41
   },
   "leanchecker_from_export": {
     "exit_code": 0,
     "output": "Lean default kernel accepts the solution",
-    "seconds": 66.9
+    "seconds": 79.95
   },
   "nanoda_bin": {
-    "declarations": 18183,
+    "declarations": 19427,
     "errors": 0,
     "exit_code": 0,
-    "output": "axiom propext {a b : Prop} : Iff a b \u2192 Eq a b\n\naxiom Quot.sound.{u} {\u03b1 : Sort u} {r : \u03b1 \u2192 \u03b1 \u2192 Prop} {a b : \u03b1} : r a b \u2192 Eq (Quot.mk r a) (Quot.mk r b)\n\naxiom Classical.choice.{u} {\u03b1 : Sort u} : Nonempty \u03b1 \u2192 \u03b1\n\nChecked 18183 declarations with no errors",
-    "seconds": 17.87,
+    "output": "axiom propext {a b : Prop} : Iff a b \u2192 Eq a b\n\naxiom Quot.sound.{u} {\u03b1 : Sort u} {r : \u03b1 \u2192 \u03b1 \u2192 Prop} {a b : \u03b1} : r a b \u2192 Eq (Quot.mk r a) (Quot.mk r b)\n\naxiom Classical.choice.{u} {\u03b1 : Sort u} : Nonempty \u03b1 \u2192 \u03b1\n\nChecked 19427 declarations with no errors",
+    "seconds": 21.24,
     "threads": 4
   },
   "per_file_lines": {
-    "KKOre.lean": 4,
+    "KKOre.lean": 6,
     "KKOre/AccessDom.lean": 1543,
-    "KKOre/Audit.lean": 87,
+    "KKOre/Allocation.lean": 695,
+    "KKOre/Arrows.lean": 188,
+    "KKOre/Audit.lean": 320,
     "KKOre/Balance.lean": 1628,
     "KKOre/Basic.lean": 1028,
+    "KKOre/CLSW.lean": 482,
     "KKOre/Capacity.lean": 1023,
     "KKOre/CapacityPoly.lean": 590,
+    "KKOre/Classes.lean": 225,
+    "KKOre/Cone.lean": 625,
     "KKOre/Corollaries.lean": 161,
+    "KKOre/Cubic.lean": 316,
     "KKOre/DirectMoves.lean": 2333,
-    "KKOre/EquitableColoring.lean": 201,
+    "KKOre/EquitableColoring.lean": 202,
+    "KKOre/Exact.lean": 180,
     "KKOre/ExchangeRuns.lean": 2512,
     "KKOre/Exchanges.lean": 3160,
+    "KKOre/Frozen.lean": 300,
     "KKOre/Hole.lean": 237,
-    "KKOre/KNExtension.lean": 1673,
+    "KKOre/KNExtension.lean": 1674,
+    "KKOre/LargeClique.lean": 115,
     "KKOre/Lift.lean": 250,
     "KKOre/LocalCount.lean": 3594,
-    "KKOre/Main.lean": 246,
+    "KKOre/Main.lean": 277,
+    "KKOre/Obstructions.lean": 462,
+    "KKOre/Parity.lean": 189,
+    "KKOre/Parts.lean": 279,
+    "KKOre/Prescribe.lean": 303,
+    "KKOre/Reduction.lean": 210,
+    "KKOre/Remainder.lean": 228,
     "KKOre/Reserve.lean": 3067,
+    "KKOre/Restore.lean": 234,
     "KKOre/Selection.lean": 2388,
     "KKOre/SelectionCore.lean": 4918,
+    "KKOre/Sequence.lean": 268,
     "KKOre/ShortClass.lean": 2489,
     "KKOre/SingleClass.lean": 3565,
-    "KKOre/SpecGate.lean": 59,
+    "KKOre/SpecGate.lean": 217,
     "KKOre/Triangles.lean": 2349,
     "KKOre/TrianglesCore.lean": 3950
   },
   "source_sha256": {
-    "KKOre.lean": "fddd9c6fe3be0db04145c05deab09d319f62ac97622c6dec5c0c7560cf8606bd",
+    "KKOre.lean": "54c4e5ab9a1831eb01db637758b9a19611c1a62e98484a6e1970d43d06e810b0",
     "KKOre/AccessDom.lean": "7f65d9f0f7b74eee142ddad399ddba29a8dee7b6db0da6f871ff8f0ac3c24119",
-    "KKOre/Audit.lean": "fd7e4308646462d5f9964ba96433d48fba02fb9516c7e03903f0cdd5534ca4a8",
+    "KKOre/Allocation.lean": "673063f8f412029b0b53d2dd895e7ab3827257634d75007dc9d49744f57279e9",
+    "KKOre/Arrows.lean": "5d3889c651f78884153cc6918ebcd0c941bd5bf7b602cc233b1140b8a019c03d",
+    "KKOre/Audit.lean": "5c649be81d0e659b7e8549e4549e390f912c69b71c47350cc5c54ea47c525339",
     "KKOre/Balance.lean": "84f8e61f1b12c05e1a11acc58160b76c9abd91f62c37b7ce7c6e9c2d0a325a96",
     "KKOre/Basic.lean": "45fb370aaab3aa154d42a7afede93b273e0ffa1b193f2b3423af84a0b314e414",
+    "KKOre/CLSW.lean": "250a481315096a1a0b850eb9d955cb1ec1d3d3b935b63cf5382830cc72e18130",
     "KKOre/Capacity.lean": "1fc96d2a9f55466bf07c7db15238a9247c50b46f741d1f86888ae7395e3846b2",
     "KKOre/CapacityPoly.lean": "0bf77ee37e8ee79b3f93626c7f5c00cdc7a5510127375f771095d5cf0f187b93",
+    "KKOre/Classes.lean": "2cef400bb207bfd034d9ba0373d3973419ed9db3dfd05f7caf2fc7ed862a24b9",
+    "KKOre/Cone.lean": "c5fc7aba1fd79bd034ac8bc46cd15511245c7ce76ec9f57834de9f2b1bbb7520",
     "KKOre/Corollaries.lean": "e5cc73525ca9ad92f41180687f4ee7327b638c92a842e628dd63afefba53d928",
+    "KKOre/Cubic.lean": "69b99e1acc9c6152f46a2830870fc3cd42af131f3ceb8218e6924d98a3a2f939",
     "KKOre/DirectMoves.lean": "fae53c9f80cc553d02edbad76e9e532398dc461415ee069325aecf69128a9c15",
-    "KKOre/EquitableColoring.lean": "8dac27cc4331f15fbfe2eb97f5b9ececa98b82f17569640a23b3a0ed35b6d6b2",
+    "KKOre/EquitableColoring.lean": "1b14c849014aa8cbc42d87714b38e326be96146fa34b98c06e5e3ecefb40fd46",
+    "KKOre/Exact.lean": "e113b122ef4bcb2545b2c514668153b80e49d58d96cd663605b04b603fdc822f",
     "KKOre/ExchangeRuns.lean": "3c04fb7351099e2fcba58b48f66ca37c2bf2f376047ccea83480d4c058af3f62",
     "KKOre/Exchanges.lean": "e6808518b71dada212f04f7ed27ed8b8497e5558c0b5564920f37bf315aea72b",
+    "KKOre/Frozen.lean": "f72a81773277b1a8d7212ec5a0915384fc58902ad56a9205e58a5e6c73fe4509",
     "KKOre/Hole.lean": "e5d0c80c1824c3a9c08928937428e7db0f3a0aef297040bfd6bc9c8c0d895936",
-    "KKOre/KNExtension.lean": "5dec2593eea0def25cae430e27dd67321d343f7111e84ad06a31919ce14121dc",
+    "KKOre/KNExtension.lean": "ad65d39d3d77ceccc8b2661c3191d5dd37d7b4a04a53ad088fc5e2ae84cc0aa9",
+    "KKOre/LargeClique.lean": "044805c76a00bb0ba0069e5c017a928d7f5d3a5fbf99497a2d8613628983553a",
     "KKOre/Lift.lean": "460c07111972b214811f6867a4d0b0a3877d77779ea9f38804a4e43a6f16dc34",
     "KKOre/LocalCount.lean": "36ca4a771c025f727af21a5feb5190c021baf8a0317bc96ec7edebcad5130ca0",
-    "KKOre/Main.lean": "bb72a22a6c5d20b04fa1157ff63c751269ac7886f0166b43efb0bd635b9eba5f",
+    "KKOre/Main.lean": "2840fa4297e747c6bb0accdc4d082f702bc308246fdcb98850f7e72accc6a2dd",
+    "KKOre/Obstructions.lean": "b8288b3e2236447e8ecb856bc058959d958efaa87483863bcaca9e38c7471d05",
+    "KKOre/Parity.lean": "de146e1a212cfc3987b30dacf5eda20dfe68bbe18d7b493e4eea22df15b8f98b",
+    "KKOre/Parts.lean": "a4ff8a33e546ec283a33f91c6c6f51fa59dc480182dcac6d746ee1fa6e759cf6",
+    "KKOre/Prescribe.lean": "69a0de88192cd5a5f16bc7137c46098b5b9ed29d4cac479ae9ba57ab6ea45900",
+    "KKOre/Reduction.lean": "2b0dd55aadebfea7d59499a5d64273efed6a0687c8d596af1b9309f838b80566",
+    "KKOre/Remainder.lean": "4b69ff5662d51a5806b601584559196717582381ea6569d2217a249e0413df02",
     "KKOre/Reserve.lean": "41fdd5e0a2188dd2a1f0e7855f97925cf7266f490839188e75cff27b68522c16",
+    "KKOre/Restore.lean": "717c582214046972da17b4a4675ce70c9e16a628f324aa73ddeb009c2eb7c667",
     "KKOre/Selection.lean": "39d8e04a4112ab779ce11c38b57e01133d98c40360ae6ef3022f46a0b3b60ce8",
     "KKOre/SelectionCore.lean": "55e0776039e6866e399e701c35f5a178d29e45047c21a4f75c9f27baecfd772c",
+    "KKOre/Sequence.lean": "7fa1aa6d8c4b9803a260d1b6247b175b6131a8d4008f4e97ef102ddba245e310",
     "KKOre/ShortClass.lean": "2440ed69c553ba69320981596e8ab1f17688ead5548f69212551fe130642f9b6",
     "KKOre/SingleClass.lean": "2f3ae65457e13bbec4cb79059cd54e612652cafa90eb960541f5739bdcb9ce95",
-    "KKOre/SpecGate.lean": "5cc09764e8fa4589d88bc7fda57f8228d29b2e6f2f8fa73cbebd1350326d0702",
+    "KKOre/SpecGate.lean": "1c8603b30a19c85e5f69c8659734d89f1c99f652c5762f2fa5263addc03acf54",
     "KKOre/Triangles.lean": "542b157d7dc73fdbe37a57d6d9ac2e75571e7916dcf51bd2f3259ffbefa47149",
     "KKOre/TrianglesCore.lean": "83e73ab43c9804e53205f1944e6d1720fd5c1e1e6cce93696fe981b2e06c6c15"
   },
-  "total_lines": 43055
+  "total_lines": 48780
 }

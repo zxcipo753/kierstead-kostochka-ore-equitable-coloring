@@ -4,7 +4,7 @@
     "id": "publication-preprint"
   },
   "publication_date": "2026-12-14",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "publisher": "Zenodo",
   "creators": [
     {
@@ -127,6 +127,16 @@
       },
       "resource_type": {
         "id": "publication-preprint"
+      }
+    },
+    {
+      "identifier": "https://github.com/zxcipo753/kierstead-kostochka-ore-equitable-coloring/releases/tag/v2.1.0",
+      "scheme": "url",
+      "relation_type": {
+        "id": "issupplementedby"
+      },
+      "resource_type": {
+        "id": "software"
       }
     }
   ]
