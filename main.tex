@@ -11,8 +11,10 @@
  pdfauthor={Peiwei Wu and Qian Peng},
  pdfkeywords={equitable coloring, Ore degree, clique factors, graph packing, 05C15}}
 \newtheorem*{principal}{Theorem}
+\newtheorem*{exact}{Corollary (Disconnected graphs)}
 \newtheorem*{clw}{Corollary (Chen--Lih--Wu)}
 \newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}[lemma]{Corollary}
 \newtheorem{proposition}[lemma]{Proposition}
 \newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
 \newcommand{\Sec}[1]{Section~\ref{#1}}
@@ -37,18 +39,22 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Let $r\ge3$ be an integer. We prove that a finite simple graph in
-which the degrees at the ends of every edge sum to at most $2r$
-admits an equitable $r$-coloring unless some component is $K_{r+1}$
-or $K_{m,2r-m}$ with $m$ odd. This settles a conjecture of Kierstead
-and Kostochka and implies the Chen--Lih--Wu conjecture. The proof
-starts with a coloring whose largest and smallest classes differ
-in size by two. Comparing a degree count at one class with the
-change in a convex cost under exchanges through other classes
-identifies one shore of the exceptional biclique. A second count
-with these vertices set aside determines the opposite shore.
-All main theorems are also formally machine-checked in Lean~4
-without unproved assumptions.
+For every integer $r\ge3$, we prove that a finite simple graph
+whose endpoint degrees sum to at most $2r$ on each edge has an
+equitable $r$-coloring unless a component is $K_{r+1}$ or
+$K_{m,2r-m}$ with $m$ odd. This proves the Kierstead--Kostochka
+conjecture for arbitrary class sizes and implies the Chen--Lih--Wu
+conjecture. Starting with one surplus and one vacancy, we count
+incidences at a class that can fill the vacancy. A second estimate
+comes from tracing sequences of exchanges backwards from their
+last edges. Comparing the two estimates forces pairs of vertices
+with a common neighbor. Setting these pairs aside and repeating
+the count determines both shores of the exceptional biclique.
+We also characterize the failures when both the degree of one
+vertex $x$ and the Ore degree of $G-x$ are at most $2r-2$,
+and prove the three-color case of the degree sequence conjecture
+of Cheng, Li, Sun and Wang. The main theorem and the Chen--Lih--Wu
+corollary have been formalized in Lean~4.
 \end{abstract}
 
 \section{Introduction}\label{intro}
@@ -67,16 +73,17 @@ Their Conjecture~3 asks what happens at the next integer.
 
 \begin{principal}
 Let $r\ge3$ be an integer and let $G$ be a finite simple graph of
-order $n\ge1$ with $\theta(G)\le2r$. Then $G$ admits an equitable
+order $n$ with $\theta(G)\le2r$. Then $G$ admits an equitable
 $r$-coloring unless some component of $G$ is isomorphic to $K_{r+1}$
 or to $K_{m,2r-m}$ for an odd integer $m$ with $1\le m\le2r-1$.
 \end{principal}
 
-Every edge in either listed graph exhausts the degree sum $2r$.
+The empty graph is immediate. Every edge in either listed graph exhausts the degree sum $2r$.
 Thus a copy, even as a subgraph, is a component. For connected graphs the
 list is exact. The clique requires another color, and the $2r$ vertices
 of the biclique would have to be paired within two odd shores.
 
+Call the listed complete bipartite graphs \emph{odd bicliques} at $r$.
 An odd biclique in a disconnected graph need not prevent an
 equitable coloring. In an odd biclique
 use a singleton on one shore, a triple on the other and pairs
@@ -108,13 +115,60 @@ characterized the graphs with an equal coloring but no nearly
 equitable coloring~\cite[Theorem~4]{KK10}. They also proved the
 maximum-degree result for four colors~\cite[Theorem~37]{KK12}.
 
-The connected case supplies the hypothesis of a theorem of
-\KK{}~\cite[Theorem~10]{KK09}. Combining it with their Theorem~22
-gives an exact criterion for an $r$-colorable graph $G$ with
-$\theta(G)\le2r$. Such a graph fails to have an equitable $r$-coloring
-if and only if $r$ divides its order and it has an exceptional odd
-biclique component whose removal leaves a graph in which every
-proper $r$-coloring has equal classes.
+The connected case supplies the hypothesis in \cite[Theorem~10]{KK09}
+and thus settles Conjecture~9 there. The following form needs no
+colorability assumption.
+
+\begin{exact}
+Let $r\ge3$ and $\theta(G)\le2r$. Suppose $G$ has no $K_{r+1}$ component.
+Then $G$ has no equitable $r$-coloring if and only if $r\mid |G|$
+and there is an odd biclique component $H$ at $r$ such that
+every proper $r$-coloring of $G-H$ has equal classes.
+For $r\ge6$ and $r\mid |G|$, equality in every coloring of
+$G-H$ is equivalent to the existence of a $K_r$-factor in $G-H$.
+\end{exact}
+\begin{proof}
+Remove all odd biclique components. The theorem colors the remainder,
+and the removed components are bipartite. Hence $G$ is $r$-colorable.
+By \cite[Theorem~10]{KK09} failure is equivalent to divisibility
+and the existence of such an $H$ with $G-H$ $r$-decomposable.
+At divisible order Theorem~22 there identifies decomposability
+with equality of the classes in every proper $r$-coloring. For
+$r\ge6$ the only basic graph in the decomposition is $K_r$.
+The empty remainder has the empty factor.
+\end{proof}
+
+This gives a polynomial test. After excluding $K_{r+1}$, test each
+candidate $R=G-H$ at divisible order. If $\Delta(R)>r$, equality
+in every coloring is impossible by \cite[Lemma~23]{KK09}. Otherwise
+\cite[Corollary~3]{KK10} applies since $R$ is $r$-colorable.
+For linear-time decision using our theorem see \cite[Theorem~1.5]{Alg}.
+
+\paragraph{Prescribing the monochromatic edges.}
+Suppose $\theta(G)\le2r$, $r\ge3$, and $G$ has no equitable
+$r$-coloring. If there are $c>0$ components $K_{r+1}$, prescribe
+one edge of each. If $c=0$, prescribe any one edge of any odd
+biclique component. There is a partition into $r$ parts differing
+in size by at most one whose only internal edges are the prescribed
+ones. In particular the minimum number of internal edges is
+$\max\{1,c\}$.
+
+Indeed, delete the prescribed edges to obtain $G'$. By saturation
+$G'$ has no $K_{r+1}$ and every odd biclique in $G'$ was an intact
+component of $G$. Fix an original component containing a prescribed
+edge and let $U$ be its vertex set. The set $U$ is still a union
+of components, even when a star loses a leaf edge. The graph $G'[U]$
+has a proper $r$-coloring with unequal class sizes. For a clique,
+give the two ends of the deleted edge the same color and all other
+vertices distinct remaining colors. For a biclique use the singleton
+and triple coloring above. After removing any intact odd biclique
+from $G'$, the remainder is $r$-colorable and contains all of $U$.
+Fix a coloring off $U$ and permute the indicated coloring on $U$.
+The resulting class-size vectors are distinct for some two permutations,
+so they cannot all have equal coordinates.
+The criterion now gives an equitable coloring of the graph after
+the deletions. Each clique forces its prescribed edge to be internal,
+and in the single-edge case the original failure forces the same.
 
 At order $rs$, an equal coloring is a $K_s$-factor in the complement.
 Writing $J=\overline G$, the Ore bound becomes
@@ -135,7 +189,9 @@ Cheng, Li, Sun and Wang~\cite[Theorem~1.5]{CLSW} proved the Ore
 conjecture for every fixed $c>0$ when $n\ge n_0(c)$ and $r\ge cn$.
 Taking $c=1/s$ covers each fixed class size $s$ at sufficiently
 large divisible orders. Our theorem allows $n/r$ to grow without
-bound.
+bound. In \Sec{extension} we prove their degree sequence conjecture
+for three colors and give sufficient conditions for any number
+of colors.
 
 \subsection*{The difficulty with large vertices}
 
@@ -150,7 +206,7 @@ $b+\epsilon_v$, where $\epsilon_v=d(v)-r$. Even a star with $2r-2$
 leaves satisfies the bound. What we retain is the inequality
 $\epsilon_u+\epsilon_v\le0$ on every edge.
 
-Our companion paper~\cite[Sections~2--8]{PW} treats the maximum-degree
+Our companion paper~\cite[Sections~2--9]{PW} treats the maximum-degree
 case. We use its vacancy argument, the restoration of deleted cliques,
 and the idea of continuing an exchange through a saturated component
 and recovering the sequence from its last edge. Here the excess
@@ -158,25 +214,24 @@ $\epsilon_v$ at one end of an edge must be paid for at the other.
 We first eliminate exceptional bicliques from the inaccessible
 classes by a choice of coloring. In the convexity argument the
 weight of an incidence depends on the degree of its recipient.
-We give the proofs in full.
+Neither companion paper is used to prove the theorem.
 
 \paragraph{Plan of the proof.}
-We maximize $a$ among colorings with class sizes $s-1,s+1$ and $s$
-elsewhere. If $b=1$, alternating paths and a matching force a
-$K_{3,2r-3}$ (Sections~\ref{single}--\ref{shores}). For $b\ge2$ we
-count the neighbors of a single accessible class among the
-inaccessible classes. After certain cliques have been removed, the
-count gives a surplus of at least two (Sections~\ref{selection}--\ref{local}).
+At order $rs$ we maximize $a$ with one class of size $s-1$, one
+of size $s+1$ and the rest of size $s$. If $b=1$, alternating
+paths and a matching force a $K_{3,2r-3}$ (Sections~\ref{single}--\ref{shores}).
+For $b\ge2$, deleting certain cliques and counting incidences
+at one accessible class gives a surplus of at least two (Sections~\ref{selection}--\ref{local}).
 
-We next ask how much of this surplus can survive exchanges through
-other accessible classes. When $b=2$ the cost can already increase
-as a degree rises from three to four. Prescribed triangles determine
-when to stop an exchange in this case (Sections~\ref{requests}--\ref{capacity}).
-The comparison yields two vertices in each full accessible class
-and one in the short class, all with a common neighbor. Setting
-these $2a-1$ vertices aside leaves $s-2$ places in each accessible
-class. A second count then forces $2b+1$ common neighbors, completing
-the biclique (Sections~\ref{direct}--\ref{reserve}).
+Exchanges through other classes bound this surplus. At $b=2$
+an increase from degree three to four already has positive cost,
+and prescribed triangles tell us when to stop (Sections~\ref{requests}--\ref{capacity}).
+The critical exchange has just one available helper. Equality
+in the degree bound then leads to two vertices in each full
+accessible class and one in the short class, all with a common
+neighbor. Setting them aside leaves $s-2$ places per class.
+A second count forces $2b+1$ common neighbors and completes the
+biclique (Sections~\ref{direct}--\ref{reserve}).
 
 \section{A vacancy and the classes that can reach it}\label{near}
 
@@ -203,6 +258,13 @@ and all the others have size $s$. Call these classes short, surplus
 and full, respectively. A vertex of degree greater than $r$ is
 \emph{large}, one of degree $r$ is \emph{regular}, and one of smaller
 degree is \emph{low}. Every neighbor of a large vertex is low.
+
+For $\Delta(G)\le r$ the next lemma also follows from the extension
+theorem of Kostochka and Nakprasit~\cite[Theorem~2]{KN}. Applied
+to the coloring of $G-v$ obtained below, it allows one class size to increase
+by one, possibly after recoloring. We include a vacancy argument,
+with the special case of Rubin's block lemma~\cite[Theorem~R]{ERT}
+needed at the end.
 
 \begin{lemma}\label{hole}
 The graph $G$ has a near coloring.
@@ -266,7 +328,7 @@ just the cycle, contrary to the degrees in $J$.
 \subsection{Moves and terminal classes}
 
 We use the digraph of classes and the path shift of \KK{}%
-~\cite[Section~2, Lemma~4]{KK}. Write $N_U(v)=N(v)\cap U$ and
+~\cite[Section~2, Lemmas~4--7]{KK}. Write $N_U(v)=N(v)\cap U$ and
 $d_U(v)=|N_U(v)|$. A vertex
 \emph{meets} $U$ if it has a neighbor there, and \emph{misses} $U$
 otherwise. In a near coloring draw $U\to V$ between distinct classes
@@ -327,7 +389,9 @@ parent and all of that parent's children.
 
 \section{One inaccessible class}\label{single}
 
-When $b=1$, $B$ is the surplus class itself. The next three
+When $b=1$, $B$ is the surplus class itself. For the corresponding
+bipartite structure under a maximum-degree bound, see
+\cite[Proposition~20]{KK12}. The next three
 sections treat this case independently of the induction.
 
 \begin{proposition}\label{one}
@@ -739,8 +803,7 @@ are disjoint from the $t+2$ residual classes even when the original outer classe
 were used. The degree bound $d(w)\le f+3$ and the edge to $y$ leave at most three
 other incidences. Thus $w$ misses some residual class and some vertex of $J$ since
 $t+2\ge4$ and $|J|\ge5$. Send it to that class with the missed vertex of $J$,
-insert $y$ in $K$ and use pairs elsewhere. This contradiction proves
-Proposition~\ref{one}.\hfill$\square$
+insert $y$ in $K$ and use pairs elsewhere. This proves Proposition~\ref{one}.\hfill$\square$
 
 \section{Selection at a terminal class}\label{selection}
 
@@ -790,6 +853,11 @@ Whenever all payers meet all $a$ accessible classes, the proof of
 \eqref{access} gives $\theta(G[D])\le 2b$. In particular, in a
 nontrivial component saturated at every edge the internal degree of $v$ is
 prescribed, namely $d(v)-a=b+\epsilon_v$.
+
+The solo exchanges in \cite[Lemmas~6 and~7]{KK} and the deletion
+tests at order $3r$ in \cite[Lemmas~20, 24 and~25]{KKMY} motivate
+the next lemma. We need to specify which single deletion balances
+the payer side even when the side itself cannot be colored.
 
 Call $v$ \emph{deletable} from a current set $D$ of order $bs+1$ if $D-v$ admits
 $b$ equal classes. At a terminal $X$ a vertex of $D$ with unique neighbor $c$ in
@@ -945,7 +1013,8 @@ give the asserted original component. Each eligible departure there
 has a unique current target neighbor, necessarily an unused member
 of the original $X$. This closes the induction.
 
-Form a rooted tree of original components, starting at $Q_0$.
+We now count across branches, identifying nodes by the original
+component reached. Start the tree at $Q_0$.
 On the first visit to a component, expand all its indicated choices
 once. Count every later arrival there without expanding it, even
 on another branch. A restoration counts against its original node,
@@ -979,6 +1048,7 @@ giving a strict improvement by the first argument.
 \section{A surplus of two at a terminal class}\label{local}
 
 Give each payer one unit to divide among its target neighbors.
+This is the weight used in \cite[Lemma~18]{KK12}.
 A regular center with $b+1$ solos would receive $b+1$ units, one
 too many. Two nonadjacent solos may be able to enter the target
 together. If $b$ of the solos form a clique at an immovable
@@ -1095,7 +1165,8 @@ unrecorded payer $w$ to the target can be preserved on lifting. Use common lists
 for the two boundary colorings, before and after that move. At most $b-1$ lists
 lose two colors. The lists have size at least $b-1$, and each subfamily of
 size $b$ contains a list of size at least $b$. Thus all proper
-subfamilies have enough colors. A common prohibition would be common in one of the
+subfamilies have enough colors. For the whole family, a color forbidden at every list by the
+combined restrictions would be forbidden at every list in one of the
 two colorings, since all occurrences of $w$ have the same two possible colors.
 This proves the common lift by the list criterion, in reverse order.
 
@@ -1227,30 +1298,35 @@ neighbors in $X$. Its replacement may raise other degrees there.
 The purpose of the next three sections is to bound the total gain
 by counting how often the same edge can end an exchange sequence.
 
-Fix the target name, the allowed changes of the accessible classes
-and the $h$ helper names before choosing a coloring. For
-every possible target vertex put
+Fix a full target $X$, a family of colorings and $h$ other accessible
+names as helpers. We count the whole of each helper, $H^\circ=H$,
+except when one fixed witness is omitted. Suppose each possible
+$x\in X$ has at least $\gamma$ neighbors outside $B$ and the counted
+parts of the helpers. Put
 \[
-                         k_x=d(x)-2b+h-a+2 .
+  \eta=a-1-h-\gamma,\qquad k_x=d(x)-2b-\gamma .
 \]
-Call $x$ \emph{active} if $k_x\ge2$. We count the whole of each
-helper, $H^\circ=H$, except in one application where a fixed
-witness is omitted. Throughout the comparison $d(x)$ is the degree
-in $G$ and $d_x=d_B(x)$ is the payer degree at the chosen coloring,
-before any deletion or exchange. A set subscript, as in $d_D(x)$,
-always refers to the indicated current set. We require
+We use only $\eta\in\{0,1\}$. The parameter $\gamma$ is fixed before minimizing.
+The distinction is whether we can account for all $a-1-h$ names
+other than the target and the helpers, or must allow one exception.
+At the minimum, writing $d_x=d_B(x)$, we have
 \begin{equation}\label{helperbound}
-                \sum_H d_{H^\circ}(x)\le2b+k_x-d_x
-                \qquad(x\in X).
+    \sum_H d_{H^\circ}(x)\le 2b+k_x-d_x .
 \end{equation}
-We use the costs below in Lemma~\ref{clean}. At the chosen coloring
-fix one exhaustive sequence of clique deletions defining $F$.
-It is the same for all requests. The exchanges themselves start
-from the unreduced coloring.
+Call $x$ \emph{active} if $k_x>\eta$. Thus when $\eta=0$, even
+$k_x=1$ is active. We shall need $k_x$ runs per payer incidence
+at an active vertex with positive marginal cost. The same $k_x$
+bounds the number of helper incidences available to offset the loss
+when $d_x=2b$.
+
+Use the following costs in Lemma~\ref{clean}. At the chosen coloring
+fix one exhaustive sequence of clique deletions defining $F$. All
+exchanges start from the same unreduced coloring. Throughout,
+$d_x$ refers to this coloring and $d_D(x)$ to the indicated current set.
 
 \subsection{The cost of one incidence}
 
-We use zero cost for $k_x\le1$. For $k=k_x\ge2$ set
+We use zero cost at inactive vertices. At an active vertex set $k=k_x$ and
 \[
 (\ell,L(k))=
  \begin{cases}
@@ -1267,10 +1343,8 @@ cost of adding one are, respectively,
  \mu_x=f_x(d_x+1)-f_x(d_x).
 \]
 Both vanish at inactive vertices. Otherwise they are
-$(d_x-\ell)_+/L(k)$ and $(d_x+1-\ell)_+/L(k)$. In
-Proposition~\ref{bottom} and Lemma~\ref{three} we modify these
-increments at $b=2,k=3$, retaining convexity and zero cost through
-degree three.
+$(d_x-\ell)_+/L(k)$ and $(d_x+1-\ell)_+/L(k)$.
+Both denominators are positive even at $k=1$.
 
 The choice of threshold can be seen at $d_x=2b$. A comparison
 of $k=k_x$ losses per payer incidence with at most $b$ gains per
@@ -1301,7 +1375,7 @@ leave at most $d(v)-a-1-t$ helpers that can have an extra contact.
 For each $x\in N_X(v)$ the right side of \eqref{requestnumber}
 is at least
 \[
-          h-2r+d(x)+a+1+t=k_x-1+t .
+          h-2r+d(x)+a+1+t=k_x-\eta+t .
 \]
 We use the same request for all the losses at its root.
 
@@ -1348,7 +1422,12 @@ two vertices and gains two. A short $H$ loses one and gains two.
 In either case balance after deleting the solo gives equality.
 This proves immovability and retains the fixed exit.
 
-With these paths the rest of the proof of Lemma~\ref{solo} applies.
+With these paths we can use the \emph{proof} of Lemma~\ref{solo}
+even when other names cannot avoid $H$. In the extra-access
+argument, first balance the payers minus the departing solo.
+Only after completing a near coloring do we compare access.
+The chosen paths into $H$ still work since their last witnesses
+miss every arrival, including the present solo.
 For a short helper the two nonadjacent solos take the place of the
 recipient and the vacancy. At a displacement a free accessible
 color gives a path to the vacancy. The extreme degree $2b+1$ at
@@ -1540,8 +1619,8 @@ at least two target contacts and the final payer graph is clean.
 \section{The triangle rule for two colors}\label{triangles}
 
 For $b\ge3$ a positive $\mu_x$ requires $d_x\ge b+2$, so $x\in F$.
-For $b=2$ a single extra neighbor at degree three already costs
-something. We show that no vertex of this degree outside $F$ makes
+For $b=2$ a single extra neighbor at degree three already has
+positive cost. We show that no vertex of this degree outside $F$ makes
 a positive net contribution.
 
 There are two payer graphs to keep track of. The deletions defining
@@ -1582,7 +1661,8 @@ For suppose it misses $u$. Balance after deleting $u$. If $c$ meets
 both payer colors, it meets each once. Replace the third solo by
 $c$ in its color, put both solos in $X$ for $c$ and an exported
 witness, and obtain equality. If $c$ misses a payer color, put it
-there and $u$ in $X$ for $c$. The third solo now gives extra access.
+there and $u$ in $X$ for $c$. The third solo now gives extra access in this completed near
+coloring. We never compare accessibility on the uncolored hard cycle.
 
 Here is the path check for these operations while the hard cycle is
 still present. In the two-entrant operation export from $X$ by a
@@ -1695,10 +1775,10 @@ minimality.
 In Figure~\ref{fig:triangle}(b), $p$ has acquired $u$ as a second target neighbor.
 Let $x$ be its sole old target neighbor. If $x$ missed the changed
 helper just before this extra exchange, we could send $x$ there
-and put $p$ in $X$, balancing after deletion of $p$. If $x$ was
-originally immovable, it therefore still meets all other accessible
-classes. Since $p$ is regular, $x$ is nonlarge and has final cost
-zero. The only possible gain is at an original mark $x\in F$,
+and put $p$ in $X$, balancing after deletion of $p$. Since $p$ is
+regular, $x$ is nonlarge. If originally immovable, $x$ still meets
+all other accessible classes, so its final payer degree is at most
+$b+1$ and its cost is zero. The only possible gain is at an original mark $x\in F$,
 through the original edge $px$. Stop here. We call this a
 \emph{triangle stop}. The new edge to the target member $u$
 carries no charge.
@@ -1719,7 +1799,8 @@ For each other pair still to be deleted, trace its edge back
 to step $j$ of the original reduction by undoing the intervening
 shortenings in reverse order. We claim that the resulting path is
 present after step $j$ of the replay.
-We also maintain the degree bounds and the validity of lifting
+Only these paths must survive. The replay graph may have extra
+edges. We also maintain the degree bounds and the validity of lifting
 through the replay prefix.
 
 For $j=0$, expand all the way
@@ -1753,7 +1834,8 @@ The two suppliers then have local degree three and are regular
 by the signed bound and adjacency to $c$. The ports are nonlarge
 and have opposite colors in the current bipartition. Thus the
 sign bound persists, the graph remains bipartite, and no payer
-degree increases. Each required shortening has both its links
+degree increases. Thus the maximum internal degree stays at most
+two, excluding a new $K_{1,3}$. Each required shortening has both its links
 by the path assertion at the preceding prefix. Joining the ports
 contracts exactly that segment of every path using it. Extra
 ports in the replay may require extra edges, but cannot destroy
@@ -1762,9 +1844,9 @@ target, and the new step lifts by \Sec{lift}. This proves the assertions
 at step $j+1$.
 
 \emph{The gain at degree three.}
-No earlier deleted payer met a later center. Its degree at its
-replay step is therefore its final payer degree before the replay.
-In particular this degree is at most three for a prescribed center.
+No earlier deleted payer met a later center. Thus the payer degree
+of each prescribed center at its replay step equals its payer degree
+at the ordinary stop, and is at most three.
 Now let $x\notin F$ survive the prescribed deletions with $d_x=3$.
 It had a residual solo and was unmarked. It was regular by
 \eqref{localbounds} and the large-recipient test of \Sec{prefix}.
@@ -1881,42 +1963,57 @@ with multiplicity, and the triangle bound is two.
 
 \subsection{The comparison}
 
-For each $x$ with $\lambda_x>0$, let $\rho_x$ be a lower bound
-on the number of counted runs at \emph{each} root adjacent to $x$.
-When $\lambda_x=0$ we may take $\rho_x=k_x$ without any condition
-on the runs. The usual choice at a positive incidence is also
-$\rho_x=k_x$. Indeed $k_x-1+t$ admissible helpers suffice,
-since for $t=0$ they give $2(k_x-1)\ge k_x$ runs.
+Here is the condition on the choice of requests. Whenever
+$\lambda_x>0$, each payer adjacent to $x$ must start at least
+$k_x$ counted runs. A run serves all the losses at its root.
+Thus when several neighbors impose lower bounds, we need only
+meet the largest one.
 
-Sum \eqref{loss} over the runs. Each payer edge at $x$ with
-$\lambda_x>0$ contributes at least $\rho_x\lambda_x$ on the left.
-On the right each counted helper edge at $x$ contributes at most
-$b\mu_x$ by Lemma~\ref{cap}. An excluded helper witness remains
-movable and cannot enter the payer set. Thus \eqref{helperbound}
-gives
+Sum \eqref{loss} over the runs. On the left, the edges at $x$ give
+at least $k_xd_x\lambda_x$. On the right a counted helper edge
+at $x$ contributes at most $b\mu_x$ by Lemma~\ref{cap}. An excluded
+helper witness remains movable and cannot enter the payer set.
+Since $\lambda_x>0$ implies $x\in F$, \eqref{helperbound} gives
 \begin{equation}\label{cost}
-  \sum_{\substack{x\in F\\k_x\ge2}} P_x(\rho_x)\le0,\qquad
-  P_x(\rho)=\rho d_x\lambda_x-b(2b+k_x-d_x)\mu_x .
+  \sum_{\substack{x\in F\\k_x>\eta}} P_x\le0,\qquad
+  P_x=k_xd_x\lambda_x-b(2b+k_x-d_x)\mu_x .
 \end{equation}
-
-Write $d_x=2b+u$ and $k=k_x$. For $d_x\ge\ell$ the numerator of
-$P_x(k)$ is $k(2b+u)(2b+u-\ell)-b(k-u)(2b+u+1-\ell)$.
-Expanding gives
+For $k=k_x$ and $u=d_x-2b$ with $d_x\ge\ell$, the numerator is
+$k(2b+u)(2b+u-\ell)-b(k-u)(2b+u+1-\ell)$.
+The denominator $L(k)$ was chosen to be its linear coefficient, so
 \begin{equation}\label{polynomial}
-L(k)P_x(k)=\begin{cases}
- (3k+4)u+(k+2)u^2 & b=2,\\
- bk(b-3)+(b-1)(2k+b)u+(k+b)u^2 & b\ge3 .
+ L(k)(P_x-u)=
+ \begin{cases}
+   (k+2)u^2 & b=2,\\
+   bk(b-3)+(k+b)u^2 & b\ge3 .
  \end{cases}
 \end{equation}
+Below $\ell$ we have $P_x=0$ and $u<0$. Hence $P_x\ge d_x-2b$
+at every active site, strictly if $d_x>2b$. The active sites in
+$F$ contribute at most zero to \eqref{surplus}. The inactive ones
+must therefore contribute at least two. Since $d_x\le2b+k_x$,
+this is impossible for $\eta=0$. For $\eta=1$ it requires at
+least two sites with $k_x=1$ and $d_x=2b+1$.
 
-Below $\ell$ we have $P_x(k)=0$ and $u<0$. Since $L(k)$ is the
-linear coefficient in \eqref{polynomial}, we obtain
-$P_x(k_x)\ge d_x-2b$, strictly for $d_x>2b$. With the full number
-of runs, \eqref{cost} therefore makes the sum of $d_x-2b$ over
-active sites nonpositive. By \eqref{surplus} the inactive sites
-must supply at least two. If every positive summand is active,
-the contradiction persists whenever the total loss in the lower
-bounds for $P_x$ is strictly less than two.
+\paragraph{How many requests must be used?}
+Call a helper \emph{available} at $v$ if it contains exactly one
+neighbor of $v$, before any path test. Fix a neighbor $x$ with
+$\lambda_x>0$. By \eqref{requestnumber} at least $k_x-\eta+t$
+helpers are available. For $\eta=1$ we use all of them. For
+$\eta=0$ we may omit one. Either way, when $t\ge1$ this gives
+at least $k_x$ runs. When $t=0$ each used helper supplies two runs,
+and $2(k_x-1)\ge k_x$ for $k_x\ge2$.
+
+There is just one case in which we must justify using the helper
+we would otherwise omit. Here $\eta=0$, $k_x=1$, $t=0$ and only
+one helper is available. The root meets $X$ at least twice and
+each of the other $h-1$ helpers at least twice. Thus
+\begin{equation}\label{lone}
+  a+h\le d(v)\le 2r-d(x)=2a-\gamma-1=a+h .
+\end{equation}
+All these counts are exact. In particular $v$ misses every vertex
+of degree greater than $2r-a-h$. In the next two sections this
+will leave the needed paths to the vacancy.
 
 \section{Direct moves and the size of the bottom group}\label{direct}
 
@@ -1926,29 +2023,28 @@ accessible class dominates at least $d$ other classes. From now on,
 when discussing paths and helpers, a full class means a full
 \emph{accessible} class.
 
-Table~\ref{families} lists the three choices of helpers in
-\eqref{cost}. A fixed class retains all its members. A fixed
-witness stays in its class and retains the indicated move.
+Table~\ref{families} records the choices in \eqref{cost}. A fixed
+class retains all its members. A fixed witness stays in its class
+and retains the indicated move.
 
 \begin{table}[ht]
 \centering\small
-\caption{Families for the comparison \eqref{cost}. The last column
-gives the data preserved in addition to the full target name.
-Here $g$ is the group size in Lemma~\ref{witness} and $f=a-d-1$.}\label{families}
+\caption{Data fixed before minimizing at $X$. Here $g$ is the group
+size in Lemma~\ref{witness}, $f=a-d-1$ and $k_x=d(x)-2b-\gamma$.}\label{families}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lcc>{\raggedright\arraybackslash}p{2.40in}@{}}
+\begin{tabular}{@{}lccc>{\raggedright\arraybackslash}p{2.43in}@{}}
 \toprule
-Application & $h$ & $k_x-d(x)+2b$ & Restrictions\\
+Application & $h$ & $\gamma$ & $\eta$ & Restrictions\\
 \midrule
-Fixed exit, Lemma~\ref{witness} & $g-1$ & $g+1-a$ &
+Lemma~\ref{witness} & $g-1$ & $a-g-1$ & $1$ &
 Outside classes and exact witness sets to $P$\\[3pt]
-Two exits, Proposition~\ref{bottom} & $d+1$ & $2-f$ &
-Other outside classes, both exit witnesses and the contact bound\\[3pt]
-All helpers, Lemma~\ref{three} & $2$ & $1$ &
+Proposition~\ref{bottom} & $d+1$ & $f-1$ & $0$ &
+Remaining outside classes, both exit witnesses and the contact bound\\[3pt]
+Lemma~\ref{three} & $2$ & $0$ & $0$ &
 The witness $w$ from $T$ to $S$\\[3pt]
-All helpers, Proposition~\ref{paired} & $a-1$ & $1$ &
+Proposition~\ref{paired} & $a-1$ & $0$ & $0$ &
 Openness\\[3pt]
-Fixed $S$, Lemma~\ref{shift} and \S\ref{reserve} & $a-2$ & $0$ &
+Lemma~\ref{shift} and \Sec{reserve} & $a-2$ & $0$ & $1$ &
 Short class, exact witnesses and the specified payer\\
 \bottomrule
 \end{tabular}
@@ -1975,12 +2071,9 @@ that miss $P$ and all witnesses to $P$ in the other group classes.
 
 \begin{proof}
 Fix $X$ as target. In the family just specified take the other
-group classes as helpers and minimize as in Lemma~\ref{clean} with
-\[
-k_x=d(x)-(a-g-1)-2b .
-\]
-These choices give \eqref{helperbound}, and \eqref{requestnumber} gives at least
-$k_x-1+t$ helpers by Ore. Members newly admitted into the group in the selection
+group classes as helpers and take $\gamma=a-g-1$, counting a contact
+in each outside class except $P$. Thus $\eta=1$. Use every
+available helper, all of which are terminal. Members newly admitted into the group in the selection
 at $X$ meet each outside class. The same holds in ordinary helper exchanges.
 Indeed the departure comes from the payer side and meets every unchanged name.
 Original witnesses missing $P$ cannot leave, being movable. Thus all the
@@ -2011,28 +2104,6 @@ can use the lemma. The omitted names have direct moves to $P$ by the first
 application. More generally we use this reasoning whenever the same terminality
 and outside paths are available.
 
-\subsection{When a path test fails}\label{failed}
-
-Suppose $P$ is the only exit of a group of terminal classes as in \Sec{exits}, and
-every class has a direct move to $P$. This includes $P=S$ with the full classes as
-group when all point to $S$. If the test fails at a root $v$ solo in $P$, let
-$\mathcal K$ be all classes which cannot reach $P$ on the tested paths. Put
-$j=|\mathcal K|$. No class of $\mathcal K$ originally pointed outside $\mathcal K$
-except to $P$, or it would pass the test as well. Every other group class has a tested path avoiding $\mathcal K$. When Lemma~\ref{witness} applies to
-this subgroup, it gives two witnesses per class of degree $2b+a-j$, both hit by
-$v$. Hence
-\begin{equation}\label{faileddegree}
-a+j+t\le d(v)\le a+j.
-\end{equation}
-For the lower bound there
-is one contact in every accessible class, an additional one in each
-failed class and $t$ on the payer side. On the other hand an edge
-to any of the witnesses of degree $2b+a-j$ gives the upper bound.
-Thus $t=0$, each failed class has precisely two contacts and
-every other class has just one. Since $v$ doubles at $X$, we have
-$X\in\mathcal K$. Its two contacts are exactly the witnesses to $P$,
-as every such witness was hit.
-
 \subsection{Two possible outside exits}
 
 \begin{proposition}\label{bottom}
@@ -2059,78 +2130,33 @@ except possibly $P$. Newly admitted group members meet every fixed outside name.
 The group stays terminal since each member could dominate only other members. At
 most one of $P,J$ can be nonterminal, since it would have to dominate all $d$
 group names. In this event the group has no outside exit except that name and the
-other exits are fixed outside. Lemma~\ref{witness} applies to the group and to
-failed subgroups, by size and the outside paths.
+other exits are fixed outside. Lemma~\ref{witness} applies to the group with this sole exit,
+by size and the outside paths.
 
-Take a group target $X$ and use the other $d-1$ group names and
-$P,J$ as helpers. Set
-\[
- k_x=d(x)-2b-f+2 .
-\]
-Use the costs of \Sec{requests} with one modification. For $b=2$
-and $k_x=3$ take $f_x(0)=0$ and
-\[
- f_x(D)-f_x(D-1)=
- \begin{cases}
- 0 & 1\le D\le3,\\
- 1/8 & D=4,\\
- 1/5 & D\ge5 .
- \end{cases}
-\]
-These increments are nondecreasing and vanish through degree
-three, as required in Sections~\ref{requests}--\ref{capacity}.
-With these costs fixed, select a coloring by Lemma~\ref{clean}.
-The $f-1$ protected contacts lie outside $B$ and the counted
-parts of the helpers. Thus \eqref{helperbound} holds with one
-unit to spare, and $d_x>2b$ implies $k_x\ge2$. Before the path
-test, \eqref{requestnumber} gives at least $k_x-1+t$ helpers.
-At most one of these can be nonterminal.
+Fix a group target $X$ and take the other $d-1$ group names
+and $P,J$ as helpers. Use $\gamma=f-1$, counting the protected contacts
+outside $B$ and the counted parts of the helpers. Thus $h=d+1$
+and $\eta=0$. Select a coloring by Lemma~\ref{clean}.
 
-For a terminal helper the other group names use paths avoiding it
-until they leave the group. For a nonterminal helper use the tested
-paths. In the extra two-color interchange all required arcs into
-$X$ survive by \Sec{triangles}, and the immovable center removed
-from $X$ witnesses no outgoing arc. The fixed exits of $P,J$ lead
-into unchanged classes and their witnesses cannot be exchanged.
-New group members meet every fixed outside class. At the near
-conclusion the group classes remain terminal by the bound on
-their number of descendants. These conditions persist also on
-replacing a final large solo recipient at $X$.
+Use every available terminal helper. A nonterminal helper is
+needed only if it is the sole available helper in \eqref{lone}.
+In this case call it $H$. It is the only exit of the group, and $d(v)=a+d+1$.
+By Lemma~\ref{witness} every group class has direct witnesses
+to $H$ of degree $2b+a-d$. Their degrees sum with $d(v)$ to
+$2r+1$. Hence all these witnesses miss $v$ and the request at
+$H$ passes the path test.
 
-At a failure, \eqref{faileddegree} gives $t=0$ and
-$k_x=d+3-j$ at both target contacts. The remaining helpers supply
-at least $2(k_x-2)$ runs. For $j<d$ we have $k_x\ge4$, so
-$2(k_x-2)\ge k_x$. For $j=d$ every failed root hits the same two
-witnesses from $X$ to the unique exit. Only at these two sites
-need we lower $\rho_x$ from three to two. Each meets the $f$ outside
-classes other than the exit, so \eqref{wdegree} gives $d_x\le2b+1$.
-The number of failed roots introduces no further factor, since
-$\rho_x$ is a bound per root and $P_x$ already counts all $d_x$
-incidences.
-
-Write $u=d_x-2b$. At $b=2$, substitution of the modified increments
-gives the following differences at a site with $k_x=3$.
-\[
-\begin{array}{c|rrrrrrrr}
- d_x&0&1&2&3&4&5&6&7\\ \hline
- P_x(3)-u&4&3&2&0&3/10&6/5&6/5&6/5\\
- P_x(2)-u&4&3&2&0&-1/5&1/5& &
-\end{array}
-\]
-The second row is needed only up to $d_x=5$.
-
-For $b\ge3$ and $d_x\ge\ell$, subtract one downward term
-$(2b+u)(b-2+u)$ in \eqref{polynomial} to obtain
-\[
- L(3)\bigl(P_x(2)-u\bigr)=b(b-5)+(2-3b)u+(b+2)u^2.
-\]
-For $u\le0$ the last two terms are nonnegative and $b(b-5)\ge-6$.
-For $u=1$ the expression is $b^2-7b+4\ge-8$ for integers $b\ge3$.
-Here $L(3)\ge18$, and below the threshold $P_x(2)=0\ge u$.
-The combined loss at the two sites is therefore at most $8/9$
-for $b\ge3$ and $2/5$ for $b=2$. All inactive terms in
-\eqref{surplus} are nonpositive, so either bound contradicts
-\eqref{cost}.
+For a terminal helper, group names other than the helper can use
+paths avoiding it until they leave the group. For a nonterminal
+helper use the direct paths just found. In the extra two-color
+interchange, required arcs into $X$ from the other group names
+survive by \Sec{triangles}. The removed center was immovable.
+The fixed exits of $P,J$ lead into unchanged classes and their
+witnesses cannot be exchanged. New group members meet every fixed
+outside class. At a near conclusion the group stays terminal by
+the bound on descendants. These conditions persist on replacing
+a final large solo recipient at $X$. The comparison of
+\Sec{capacity} now contradicts \eqref{surplus} since $\eta=0$.
 \end{proof}
 
 \section{Using the short class}\label{short}
@@ -2170,49 +2196,40 @@ If $a=3$, no open coloring has a witness of degree $2b+2$ for a direct move to $
 \end{lemma}
 
 \begin{proof}
-Suppose $a=3$ and an open coloring has a witness $w\in T$ of
-degree $2b+2$ missing $S$. Fix $w$ in $T$ with this move and take
-the other full class $X$ as target. Allow all maximum-access
-colorings with this restriction, including those where $T$ alone
-points to $S$. In all of them $X$ is terminal. Use $T,S$ as
-helpers, with the modified increments of Proposition~\ref{bottom}
-at $b=2,k_x=3$ and the ordinary ones elsewhere. Apply
-Lemma~\ref{clean} with
-\begin{equation}\label{allk}
-k_x=d(x)-2b+1.
-\end{equation}
-We have \eqref{helperbound} with one to spare and \eqref{requestnumber} gives
-$k_x-1+t$ potential helpers. A root has degree at most $2a-1=5$ since a
-contributing neighbor has degree at least $2b+1$.
+Suppose a direct witness $w\in T$ has degree $2b+2$. Take the
+other full class $X$ as target. Allow all maximum-access colorings
+keeping $w$ in $T$ with its move, even those where $T$ alone points
+to $S$. Thus $X$ stays terminal. Take $T,S$ as helpers with $\gamma=0$,
+so $\eta=0$ and $k_x=d(x)-2b$. Select by Lemma~\ref{clean}.
+We explain which one of the two helpers we may omit.
 
-Consider a request at $S$. Its root $v$ misses $w$. At degree
-five this follows from the Ore bound. At smaller degree $v$ has
-just one neighbor in $T$. If this were $w$, we could move $w$ to
-$S$, put $v$ in $T$ and balance $B-v$ by cleanliness.
+If the coloring is open, use $T$ whenever available. We need $S$
+only in \eqref{lone}. Then $d(v)=5$, so $v$ misses $w$ by Ore.
+If $X$ points to $T$, the path through $T$ works. Otherwise every
+member of $X$ meets $T$. With $S,T$ fixed, Lemma~\ref{witness}
+applied to $\{X\}$ with exit $S$ supplies direct witnesses of
+degree $2b+2$. These too miss $v$.
 
-Thus $T$ reaches $S$ by $w$. If $T$ is the sole donor, the path
-$X\to T\to S$ survives. In the open case a failed $X$ could have
-no arc to $T$, so each of its members meets $T$. Fixing $T,S$,
-we can apply Lemma~\ref{witness} to $\{X\}$ with exit $S$.
-Indeed the required outside contact has just been verified and
-$T$ reaches $S$ independently of $X$. This gives two witnesses
-of degree $2b+2$. The root would hit both and also the two of
-degree $2b+1$ already present, contradicting \eqref{faileddegree}.
+If $T$ alone points to $S$, use $S$ whenever available. Its root
+must miss $w$. Indeed a root seeing $w$ would have degree at most
+four. Counting its two contacts at $X$ and one each at $T,S$,
+it would see only $w$ in $T$. Move $w$ to $S$, insert the root
+in $T$ and balance after deleting it, a contradiction. Thus
+$X\to T\to S$ passes the test. We need $T$ itself only in
+\eqref{lone}. Now $d(v)=5$ and every member of $X$ meets $S$.
+Apply Lemma~\ref{witness} to $\{X\}$ with exit $T$. Its witnesses
+of degree $2b+2$ miss $v$, so this test also succeeds.
 
-Later arrivals, originally solo in $T$, miss $w$ even when $T$
+In either case we omit at most one available helper and use the
+sole one whenever \eqref{lone} requires it. For a run at $S$,
+every later arrival misses $w$ even when $T$
 is nonterminal. An original solo at $w$ could have replaced it
-directly after $w$ moved to $S$, by clean deletion. In the extra
-two-color exchange $T$ keeps its exit, and any required witness
-of $X\to T$ stays since the removed center was immovable.
-
-At $T$ use ordinary exchanges if it is terminal. Otherwise test for the path from
-$X$ to $T$ missing the root. In this case \eqref{faileddegree} with $j=1$ shows
-that failure costs at most one run at each of two specified sites with $k_x=3$ and
-$d_x\le2b+1$. These are the two witnesses given by \eqref{wdegree} in $X$ meeting
-$S$ but missing $T$. The selected family is retained. In particular $w$ never leaves
-$T$ since its move is available, and a single change at $X$ cannot affect that
-move. Apply the last calculation of \Sec{direct} with the modified two-color
-increments there. It contradicts \eqref{surplus}.
+after $w$ moved to $S$, by clean deletion. For a run at $T$,
+$w$ cannot leave since it is movable. The extra exchange at $X$
+removes an immovable center, retaining the required first step
+from $X$. The exit by $w$ does not use $X$. Thus the family is
+preserved, including at a last-solo replacement. With $\eta=0$,
+\Sec{capacity} gives the contradiction.
 \end{proof}
 
 \subsection{When a root meets every direct witness in one class}
@@ -2264,71 +2281,42 @@ A paired configuration exists.
 \end{proposition}
 
 \begin{proof}
-Suppose none exists. Minimize in the family of all open colorings at a full $X$,
-taking all $a-1$ other accessible classes as helpers and using \eqref{allk} with
-the ordinary increments. The hypotheses of selection are satisfied. As before,
-$d(v)\le2a-1$ at every root. At every full helper the old direct witnesses in that
-helper stay in place, so openness persists. At $S$ use the following rule for a
-root solo there.
+Suppose none exists. Fix a full target $X$ and minimize as in
+Lemma~\ref{clean} over the open colorings, using all other accessible
+classes as helpers. Again $\gamma=0$, $\eta=0$ and $k_x=d(x)-2b$.
+Use all available full helpers. They are terminal and their direct
+witnesses stay. We need only consider a request at $S$ in
+\eqref{lone}. Here $h=a-1$, so
+\[
+  d(v)=2a-1,\qquad d_S(v)=1,\qquad
+  d_U(v)=2\quad\text{for every full accessible }U .
+\]
 
-Make the request when at least two full names have direct
-witnesses missing $v$, or one such name when $a=2$. For $a=2$
-there is no proper nonempty failed subgroup. The single surviving
-witness gives the whole path.
+Call a full class blocked if $v$ sees all its direct witnesses.
+The two neighbors of $v$ there are then exactly those witnesses, both
+of degree $2b+1$. If all classes are blocked, Lemma~\ref{shift}
+gives a paired configuration, including for $a=2$. If $a\ge3$
+and all but one are blocked, apply the same lemma to a blocked
+class. For $a\ge4$ another blocked class supplies its second
+hypothesis, and for $a=3$ use Lemma~\ref{three}.
 
-For $a\ge3$ a failure would leave a nonempty group $\mathcal K$
-of size $j<a-1$. Each omitted full class already points to $S$.
-Fix those classes and $S$, and in $\mathcal K$ fix the direct
-witness sets to $S$. This preserves openness and hence terminality.
-No failed name points to an omitted full class, so the outside
-contact condition of Lemma~\ref{witness} holds. By
-\eqref{faileddegree} the only two hits in each failed class would
-be at witnesses of degree $2b+a-j>2b+1$, although both witnesses
-of degree $2b+1$ are also hit. Thus the test succeeds.
+Thus at least two classes have direct witnesses missing $v$, or
+one if $a=2$. To check the path test let $\mathcal K$ be the
+classes that cannot reach $S$ using such a last witness. If
+$j=|\mathcal K|>0$, then $j<a-1$. No class in $\mathcal K$ points
+to an omitted full class, since that would give a path. Fix the
+omitted classes, $S$ and the direct witness sets in $\mathcal K$.
+This preserves openness and hence terminality, so
+Lemma~\ref{witness} applies with exit $S$. It gives direct witnesses
+of degree $2b+a-j>2b+1$ in $\mathcal K$. None can see the root
+of degree $2a-1$, a contradiction.
 
-The surviving direct exits persist by Lemma~\ref{fresh}. The extra
+The surviving exits persist by Lemma~\ref{fresh}. The extra
 two-color exchange at $X$ removes an originally immovable center.
 In the ordinary last-solo test at $X$ the recipient is immovable
 at the near conclusion, so again no retained exit can be lost.
-All these comparisons therefore preserve openness.
-
-If no full name has a witness missing $v$, all the pairs are hit. The degree bound
-forces two contacts in each full class and one in $S$, with no other neighbor.
-Apply Lemma~\ref{shift}, including when $a=2$. For $a\ge3$, if exactly one name
-$T$ has a witness missing $v$
-and $v$ doubles everywhere among full names, the same argument
-applies. For $a\ge4$ there are at least two full names with all witnesses hit. For
-$a=3$ use the exclusion of a higher-degree witness already proved.
-
-The remaining situation has $a\ge3$ and just one available
-$T$ with a single neighbor of $v$ there. Omit the request at $S$. We have $X\ne
-T$. There are at least two hits at each of the $a-2$ full names other than $T$,
-and one in each of $T,S$. Hence $t\le1$.
-
-\begin{itemize}
-\item At $t=0$ the helper $T$ supplies two runs. If $v$ has exactly two hits at
-$X$ both have $k_x=2$, and there is no deficit. If $v$ has three hits at $X$,
-subtracting a third target contact increases the lower bound
-\eqref{requestnumber} by one, paying for the omission. These are all possibilities
-by $d(v)\le2a-1$.
-\item At $t=1$ there are exactly two hits in $X$ and they are all the witnesses
-from $X$ to $S$. Only these same two sites can be deficient over all such
-requests. They have $k_x=2$, $d_x\le2b+1$, and receive at least one run instead of
-two.
-\end{itemize}
-
-With one run for $k_x=2$ at these sites, the expression in \eqref{cost} is
-strictly greater than $u-1$. Indeed for $b=2$ at $u=-1,0,1$ it is
-$-6/10,-4/10,4/10$. For $b\ge3$ and $d_x\ge\ell$, multiplying by $L(2)$ and
-subtracting $L(2)u$ gives
-\[
--2b+(2-3b)u+(b+1)u^2 .
-\]
-This is at least $-2b$ for $u\le0$ and equals $3-4b$ at $u=1$, both greater than
-$-L(2)$. Below threshold the comparison is immediate. Thus the total loss is
-strictly less than two. No inactive site can be positive in \eqref{surplus} under
-\eqref{allk}. This contradicts \eqref{cost} and proves existence of the paired
-configuration.
+All comparisons preserve openness. We have justified every
+required request, contradicting \eqref{surplus} by \Sec{capacity}.
 \end{proof}
 
 \section{The two odd shores}\label{reserve}
@@ -2347,7 +2335,7 @@ be the family of all open paired configurations with this $y$ and
 $W$ in which $X$ is full. The short class contains one member of
 $W$. Each full class contains two, precisely its witnesses to the
 short class. Subject to these conditions the assignment of $W$ is
-arbitrary. Use the ordinary costs with $k_x=d(x)-2b$. Over
+arbitrary. Use the ordinary costs with $k_x=d(x)-2b$. Here $h=a-2$, $\gamma=0$ and $\eta=1$. Over
 $\mathcal A$ minimize $\Phi(X,B)$, then maximize the number of
 large payers, then minimize the number of exceptional bicliques.
 
@@ -2355,8 +2343,8 @@ At this coloring let $\mathcal A_0\subseteq\mathcal A$ fix the
 current short class $S$ and the current assignment of $W$.
 It contains our minimizer and hence attains the same three
 successive optima. We use $\mathcal A_0$ for the comparison
-\eqref{cost}. The comparison at a large unmarked center later
-in this section will use $\mathcal A$.
+\eqref{cost}. At a large unmarked center we may have to reassign
+the reserve, so we shall compare with the larger family $\mathcal A$.
 
 Indeed the selection at $X$ keeps its movable members, and $y$
 sees two of these, so it cannot leave $B$. In the comparison of
@@ -2367,7 +2355,7 @@ Every new member of a full class meets the unchanged $S$, and no
 direct witness leaves, including in the extra exchange at $X$ or
 the last-solo replacement. Thus the comparisons stay in
 $\mathcal A_0$. Lemma~\ref{clean} gives cleanliness, so $B-y$
-balances, and \eqref{cost} holds with $\rho_x=k_x$. The next
+balances, and \eqref{cost} holds with $\eta=1$ and all available helpers used. The next
 lemma concerns only the chosen minimizer.
 
 \begin{lemma}\label{free}
@@ -2442,7 +2430,8 @@ one other core. Such a mark can be sent there since all members of
 $W$ are free in this coloring. Start with $q=s$, $D=B$ and keep
 the edges within $D$ and between $D$ and $C$. Keep also the
 contacts of $D$ with $W$, called \emph{bars}. A bar forbids placing
-the payer and that reserve vertex together. We maintain
+the payer and that reserve vertex together. Bars introduced during
+deletion are constraints for the lift. They need not be edges of $G$. We maintain
 \begin{equation}\label{barbound}
 \begin{aligned}
  |D|&=bq+1,\qquad |C|=q-2,\\
@@ -2567,6 +2556,8 @@ has entered.
 The cost has not increased and the number of large payers has
 increased, contradicting the second optimum in $\mathcal A$.
 The comparison used freeness only in the original coloring.
+In particular the reassignment need not preserve $\mathcal A_0$,
+which was used only for the helper exchanges.
 
 \paragraph{The count.}
 
@@ -2601,37 +2592,287 @@ without a smaller-palette theorem. Every use of induction was at
 $3\le b<r$. The padding of \Sec{near} gives the assertion at every
 positive order.\hfill$\square$
 
-\clearpage
-\paragraph{Supplementary checks.}
-The accompanying program compares coefficients in four polynomial
-identities over the integers and tests every labeled six-vertex
-graph satisfying the three-color Ore bound. It recovers generated
-exchange histories on disjoint pieces from their last edges.
-It also checks deletion orders with one substituted pair beside
-a path, or two beside a path or an even cycle. The separation of
-successive pieces, replay for arbitrary runs, preservation of
-paths, endpoint multiplicities and membership in the comparison
-families are proved in the text.
+\section{Setting aside vertices of large degree}\label{extension}
 
-\paragraph{Formalization.}
-The complete proof has also been formalized and machine-checked in Lean~4
-(25 files, 43,055 lines, with zero \texttt{sorry}, \texttt{admit}, custom
-axioms, \texttt{native\_decide}, or unsafe constructs). The three main
-theorem declarations are \nolinkurl{KKOre.kierstead_kostochka_ore}
-(the main theorem), \nolinkurl{KKOre.chen_lih_wu} (the Chen--Lih--Wu
-corollary), and \nolinkurl{KKOre.kierstead_kostochka_2008_thm1}
-(Kierstead--Kostochka Theorem~1). In \texttt{KKOre.Audit}, three
-definitional (\texttt{rfl}) specification gates---\nolinkurl{spec_gate_kierstead_kostochka_ore},
-\nolinkurl{spec_gate_chen_lih_wu}, and
-\nolinkurl{spec_gate_kierstead_kostochka_2008_thm1}---equate these
-declarations directly to the expanded textbook definitions in Mathlib.
-Every exported target depends solely on the three standard Lean axioms
-(\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
-The development passes a quadruple-kernel check: compilation under
-\texttt{lean4:v4.35.0} with zero warnings, followed by independent replay
-of all 18,183 exported declarations in \texttt{leanchecker},
-\texttt{leanchecker-paranoid}, and the independent Rust kernel
-\texttt{nanoda\_bin} with zero errors.
+We give an application in which some edge sums can be much larger
+than $2r$. We shall build a separate class around each of $t$ specified
+vertices and use the theorem with $b=r-t$ colors on what remains.
+The difficulty is to meet every obstruction to the last step while
+there is still room in these $t$ classes.
+
+For a graph $H$ with $\theta(H)\le2b$, the components listed
+below will be called \emph{exceptional} at $b$.
+\[
+ \begin{array}{ll}
+ b\ge3 & K_{b+1}\text{ and the odd bicliques at }b,\\
+ b=2   & \text{odd cycles and }K_{1,3},\\
+ b=1   & K_2.
+ \end{array}
+\]
+Every edge of such a component has degree sum $2b$. Thus deleting
+vertices that meet every exceptional component leaves none. The
+remainder has an equitable $b$-coloring by the theorem for $b\ge3$.
+For $b=2$ it consists of paths and even cycles, and for $b=1$ it is
+edgeless. Also $H$ is $(b+1)$-colorable, since every nonempty subgraph
+has a vertex of degree at most $b$.
+
+\begin{proposition}\label{setaside}
+Let $n=|G|>r\ge3$, $1\le t<r$, $b=r-t$ and
+$w=\max\{1,\lfloor n/r\rfloor-1\}$. Let $Z=\{z_1,\ldots,z_t\}$
+and $H=G-Z$. Suppose that
+\begin{equation}\label{ordered}
+ \theta(H)\le2b,\qquad |N_G(z_i)\cap V(H)|\le2b+(t-i)w
+ \quad(1\le i\le t).
+\end{equation}
+If no exceptional component of $H$ at $b$ is complete to $Z$, then
+$G$ has an equitable $r$-coloring in which the vertices of $Z$ have
+distinct colors.
+\end{proposition}
+
+\begin{proof}
+Write $n=rs+\ell$, $0\le\ell<r$, and let $m$ be the number of
+exceptional components. Say that an index $i$ can serve a component
+if $z_i$ has a nonneighbor in it. We first assign each exceptional
+component to an index that can serve it. We claim that any
+integer capacities $c_i\ge w$ with $\sum c_i\ge m$ suffice.
+
+Indeed, let $X$ be a proper nonempty set of $u$ indices and let $j$
+be the largest index outside $X$. Every component that can be served
+only from $X$ is complete to $z_j$. Each has at least $b+1$ vertices,
+whereas $z_j$ has at most
+\[
+          2b+uw < (uw+1)(b+1)
+\]
+neighbors in $H$. There are at most $uw$ such components. The empty
+set is covered by hypothesis and the full set by total capacity.
+Hall's theorem, with $c_i$ copies of $i$, gives the assignment.
+
+\smallskip
+\noindent\emph{Classes of size at least two.}
+Suppose $s\ge2$. In the nondecreasing list of desired class sizes,
+give the first $t$ sizes $s_i$ to $z_1,\ldots,z_t$, respectively.
+Take $c_i=s_i-1$. The total number of places beside these vertices is
+\[
+             C=t(s-1)+\max\{0,\ell-b\}.
+\]
+If $t\ge2$, then $C\ge s$ and
+\[
+      m(b+1)\le |H|\le C+b(s+1)<(C+1)(b+1).
+\]
+If $t=1$, then $C=s-1$ and $|H|=(b+1)s+\ell-1$.
+The only possibility with $m>C$ is $m=s$ and $\ell\ge1$.
+In that case take one nonneighbor from each exceptional component
+to form a class of size $s+1$ with $z_1$. The remaining $b$ classes
+can be filled equitably since $bs+\ell-1$ vertices remain.
+
+We may now use the assignment. Form the classes in order. Just
+before step $i$ at least $bs_i+(t-i+1)(s_i-1)$ vertices of $H$
+remain. By \eqref{ordered} at least
+\[
+ bs_i+(t-i+1)(s_i-1)-2b-(t-i)w
+ \ \ge\ (b+1)(s_i-2)+1
+\]
+of them miss $z_i$. A maximum independent set among these nonneighbors
+has size at least $s_i-1$. It meets every as yet untouched component
+assigned to $i$, since any missed one would supply a further vertex.
+Keep one vertex from each of these components and trim the set to
+$s_i-1$ vertices. This fills the class and proves that all exceptional
+components have been met by the time we use the last $b$ colors.
+
+\smallskip
+\noindent\emph{Singletons and pairs.}
+Suppose $s=1$. Now $|H|=b+\ell\le2b+t-1$, so
+$m\le\min\{t,\ell\}$ by the lower bound $b+1$ on component size.
+Use $c_i=1$. In the bipartite graph of nonedges between $Z$ and $H$
+the assignment gives a matching of size $m$ meeting every exceptional
+component. We need at least $\ell-b$ pairs across this cut to leave
+at most $2b$ vertices in $H$. If $p=\ell-b>0$, the last $p$ indices
+in order have at least $1,2,\ldots,p$ nonneighbors in $H$,
+respectively, by \eqref{ordered}. Thus a matching of size $p$ exists.
+Augment the first matching up to size $\max\{m,\ell-b\}$, preserving
+all previously matched vertices. Use these pairs and make the
+unmatched vertices of $Z$ singletons. Between $b$ and $2b$ vertices
+of $H$ remain, with no exceptional component.
+\end{proof}
+
+\subsection*{A degree sequence condition}
+
+Cheng, Li, Sun and Wang~\cite[Conjecture~8.1]{CLSW} ask whether the
+two degree inequalities below suffice on their own. At order $rs$
+with $s\ge2$, complementation gives the clique factor conjecture of
+Balogh, Kostochka and Treglown~\cite[Conjecture~7]{BKT}. They proved
+it when no vertex of degree below $(s-1)r$ in the complement lies
+in a $K_{s+1}$ there~\cite[Theorem~18]{BKT}. Li and
+Zhang~\cite[Theorem~1.8]{LZ} give the full triangle case $s=3$.
+
+\begin{corollary}\label{sequence}
+Let $n>r\ge3$ and let $d_1\ge\cdots\ge d_n$ be the degrees of $G$.
+Suppose
+\begin{equation}\label{ds}
+ d_i<2r-i\quad(1\le i<r),\qquad d_{r+1}<r.
+\end{equation}
+If some clique $Z$ of order $t<r$, possibly empty, satisfies
+$\theta(G-Z)\le2(r-t)$, then $G$ has an equitable $r$-coloring.
+\end{corollary}
+\begin{proof}
+Order $Z$ by decreasing degree and put $b=r-t$.
+The $i$th vertex has at most $d_i-(t-1)\le2b+t-i$ neighbors
+outside $Z$. An exceptional clique complete to $Z$ would give
+a $K_{r+1}$, and a cycle of length at least five when $b=2$
+cannot be complete to the last vertex of $Z$.
+For an odd biclique complete to $Z$, let $m\le b$ be its smaller
+shore size. If $m<b$, the $t+m$ vertices of $Z$ and that shore
+have degree at least $2r-(t+m)$, violating \eqref{ds}.
+If $m=b$, all $t+2b$ vertices have degree at least $r$, again
+impossible. Apply Proposition~\ref{setaside}, or the main theorem
+if $Z$ is empty.
+\end{proof}
+
+For example, join the centers of two disjoint stars so that their
+final degrees are $2r-2$ and $2r-3$. Add isolated vertices to reach
+order $rs$ for any $s\ge4$. The central edge has degree sum $4r-5$,
+but deleting the first center leaves Ore degree $2r-3$.
+The first center and $s$ isolated vertices form an independent set,
+so the extra hypothesis of \cite[Theorem~18]{BKT} fails.
+
+\begin{proposition}\label{nonneighbor}
+Let $n>r\ge3$. Suppose \eqref{ds} holds and $d_2\le r$.
+Fix a vertex $x$ of maximum degree, put $s=\lceil n/r\rceil$,
+and let $k$ count the vertices of degree $r$ outside the closed
+neighborhood of $x$. Then $G$ has an equitable $r$-coloring if
+$k\le1$, or if $2k\le s$ and $G-x$ is $K_r$-free.
+In particular, \eqref{ds} alone suffices for $r=3$.
+\end{proposition}
+
+\begin{proof}
+For $r=3$ we have $d_1\le4$, $d_2\le3$ and $d_4\le2$.
+If $\theta(G)\le6$, use Corollary~\ref{sequence} with $Z=\varnothing$
+(the Ore input here is already \cite[Theorem~12]{KK}). Otherwise
+$x$ has degree four and sees one of at most two vertices of degree
+three, so $k\le1$.
+
+If $\Delta(G)\le r$, apply Corollary~\ref{sequence} with $Z=\varnothing$.
+Otherwise $r+1\le d(x)\le2r-2$. Pad to order $rs$ by a disjoint
+clique of order less than $r$ as in \Sec{near}. Its vertices have
+degree at most $r-2$, so all hypotheses persist. We induct on
+$s$, the case $s=1$ being immediate.
+
+If $G-x$ contains a $K_r$, then $k\le1$. Delete the clique.
+The degree bounds persist. If the maximum degree is still above
+$r$, only $x$ can attain it and $k$ cannot increase. Color the
+remainder by induction or the maximum degree case. Each clique vertex forbids at most
+one color, and some vertex forbids none since at most $r-1$ vertices
+other than $x$ have degree at least $r$. Hall's theorem lets us
+use every color once on the clique.
+
+We may thus assume $G-x$ is $K_r$-free and $2k\le s$.
+Put $T=V(G)\setminus N_G[x]$. Then $|T|\ge r(s-2)+1$. Every
+nonempty subgraph of $G[T]$ has a vertex of degree less than $r$,
+since a subgraph of minimum degree $r$ would need at least $r+1$
+vertices of degree at least $r$. Thus a maximum independent set
+$I$ of $G[T]$ has size at least $s-1$.
+
+By maximality, each of the $k$ vertices counted in the statement
+lies in $I$ or has a neighbor there. Retain one such representative
+in $I$ for each, giving a set $P$ of size $p\le k$. Thus
+$G-(P\cup\{x\})$ has maximum degree at most $b=r-1$. Its $m$
+exceptional components at $b$ are $b$-regular and each has order
+at least $2r-2$, since cliques are excluded and the bicliques must
+have equal shores.
+
+Every neighbor of $x$ in these components has degree $r$ in $G$.
+There are at most $r-1-k$ such neighbors by \eqref{ds}. Since $x$
+misses $P$, we obtain
+\[
+ r+1\le d(x)\le rs-1-p-m(2r-2)+r-1-k.
+\]
+If $m\ge s-p$, this gives $(r-2)s\le(2r-3)p-k-3\le(2r-4)k-3$,
+contrary to $s\ge2k$. Hence $p+m\le s-1$.
+
+Each exceptional component contains a vertex of degree less than
+$r$ in $G$. All its neighbors lie in the component, so it belongs
+to $T$ and maximality forces $I$ to meet the component.
+Trim $I$ to $s-1$ vertices, keeping $P$ and one from each exceptional component.
+With $x$ this gives the first class. Saturation and the equitable
+$b$-coloring of the remainder finish the proof.
+\end{proof}
+
+\subsection*{The exact obstruction for one specified vertex}
+
+Already for $t=1$ a component complete to $Z$ need not prevent a
+coloring. The following describes exactly when it does.
+
+\begin{corollary}\label{cone}
+Let $r\ge3$, $x\in V(G)$, $d_G(x)\le2r-2$ and
+$\theta(G-x)\le2r-2$. Then $G$ has no equitable $r$-coloring
+if and only if it contains $K_{r+1}$ or has the following form.
+One component consists of $x$ joined to every vertex of an odd
+biclique at $r-1$. The rest consists of disjoint copies of $K_r$
+(possibly none) and at most one additional component, either an
+isolated vertex or, only for $r=3$, a $K_{1,3}$.
+\end{corollary}
+
+\begin{proof}
+We can assume $|G|>r$ and exclude $K_{r+1}$. By
+Proposition~\ref{setaside} the only case to consider is an odd
+biclique at $b=r-1$ complete to $x$, since a longer odd cycle
+when $b=2$ would exceed the degree bound at $x$. The biclique
+uses up all $2b$ neighbors of $x$, giving the stated component $D$.
+
+Pad $G$ by a disjoint $K_j$, $0\le j<r$, to order $r(q+2)$.
+This preserves equitable colorability in both directions, since
+the new vertices can fill the smaller classes. The remainder $R$
+outside $D$ now has order $rq+1$ and $\theta(R)\le2b$.
+
+If $R$ has fewer than $q$ exceptional components at $b$, take
+an independent set of size $q-1$ meeting all of them. A maximum
+independent set meets each and has size at least $q+1$, so we
+can trim it as before. The remaining $bq+2$ vertices have an
+equitable $b$-coloring. Thus on $R$ we have one class of size
+$q-1$, two of size $q+1$ and the others of size $q$. Complete
+them on $D$ by a triple on one shore, a singleton on the other,
+$x$ alone and pairs, matching the triple with the smallest class.
+
+Otherwise there are exactly $q$ exceptional components, each of
+order at least $r$. The only possibilities are $q$ copies of $K_r$
+and an isolate, or, for $r=3$ and $q\ge1$, $q-1$ triangles and
+a $K_{1,3}$. Indeed an odd biclique has order $2r-2$ and a
+nontriangular odd cycle has order at least five.
+Remove the $K_r$ components, each of which uses every color once.
+In the first case $x$ must pair with the isolate, leaving two odd
+shores to be paired. In the second case the two universal vertices
+of $D$ each need two vertices of the star, which cannot be split
+into two independent pairs. Both cases fail. The padding clique
+can occur in these lists only for $j=0$ or $1$, giving exactly
+the unpadded graphs in the statement.
+\end{proof}
+
+Both bounds in Corollary~\ref{cone} are sharp. Take $x$ to be the
+center of $K_{1,2r-1}$ or a vertex on the three-vertex shore of
+$K_{3,2r-3}$. In the first graph $d_G(x)=2r-1$ and $G-x$ is
+edgeless. In the second $d_G(x)=2r-3$ and $\theta(G-x)=2r-1$.
+Neither graph has the listed form, and both fail by parity.
+
+\clearpage
+\paragraph{Verification.}
+The proofs above are analytic. The accompanying Lean~4 development
+proves the theorem and the Chen--Lih--Wu corollary, as well as
+\cite[Theorem~1]{KK} for $r\ge2$ in its $(r+1)$-color formulation.
+The statements in \nolinkurl{KKOre.SpecGate} are expanded in
+\nolinkurl{KKOre.Audit}. The main statement counts empty classes and excludes the indicated
+components up to isomorphism.
+The exported proofs use only propositional extensionality, choice
+and quotient soundness. The formal proof uses a different cost
+estimate for the comparisons in Sections~\ref{requests}--\ref{short}. The comparison
+with $k_x=1$ active, the results on disconnected graphs and
+prescribed edges, and \Sec{extension} are proved here on paper.
+
+The accompanying Python program checks the polynomial identities
+in \eqref{polynomial} by coefficient comparison. Its finite tests
+include all labeled six-vertex graphs with $\theta\le6$, recovery
+of generated exchange histories on disjoint pieces and replay
+with one or two prescribed substitutions. Separation, arbitrary
+runs and the validity of the comparison families are proved in the text.
 
 \paragraph{Author contributions and use of AI.}
 Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, Lean 4 formalization, and manuscript drafting.
@@ -2640,12 +2881,18 @@ Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical 
 {\small
 \begin{thebibliography}{KKMY}
 \setlength{\itemsep}{4pt plus 1pt}
+\bibitem[BKT]{BKT} J. Balogh, A. Kostochka and A. Treglown,
+\doi{10.37236/3173}{On perfect packings in dense graphs},
+Electron. J. Combin. \textbf{20} (2013), no.~1, Paper~57, 17~pp.
 \bibitem[CLW]{CLW} B.-L. Chen, K.-W. Lih and P.-L. Wu,
 \doi{10.1006/eujc.1994.1047}{Equitable coloring and the maximum degree},
 European J. Combin. \textbf{15} (1994), no.~5, 443--447.
 \bibitem[CLSW]{CLSW} Y. Cheng, Z. Li, W. Sun and G. Wang,
 \href{https://arxiv.org/abs/2511.03957}{A step toward Chen--Lih--Wu conjecture},
 preprint, arXiv:2511.03957 (2025).
+\bibitem[ERT]{ERT} P. Erd\H{o}s, A.~L. Rubin and H. Taylor,
+\href{https://www.renyi.hu/~p_erdos/1980-07.pdf}{Choosability in graphs},
+Congr. Numer. \textbf{26} (1980), 125--157.
 \bibitem[HS]{HS} A. Hajnal and E. Szemer\'edi,
 Proof of a conjecture of P. Erd\H{o}s, in \emph{Combinatorial Theory
 and Its Applications, II} (Balatonf\"ured, 1969), Colloq. Math. Soc.
@@ -2668,14 +2915,23 @@ Abh. Math. Semin. Univ. Hambg. \textbf{87} (2017), no.~2, 299--335.
 \bibitem[KKY]{KKY} H.~A. Kierstead, A.~V. Kostochka and E.~C. Yeager,
 \doi{10.1016/j.jctb.2016.05.007}{On the Corr\'adi--Hajnal theorem and a question of Dirac},
 J. Combin. Theory Ser. B \textbf{122} (2017), 121--148.
+\bibitem[KN]{KN} A.~V. Kostochka and K. Nakprasit,
+\doi{10.1016/j.tcs.2005.09.031}{On equitable $\Delta$-coloring of graphs with low average degree},
+Theoret. Comput. Sci. \textbf{349} (2005), no.~1, 82--91.
+\bibitem[LZ]{LZ} M. Li and L.-P. Zhang,
+\href{https://arxiv.org/abs/2612.07708}{The triangle case of the Balogh--Kostochka--Treglown conjecture and a directed extension},
+preprint, arXiv:2612.07708 (2026).
 \bibitem[LW]{LW} K.-W. Lih and P.-L. Wu,
 \doi{10.1016/0012-365X(94)00092-W}{On equitable coloring of bipartite graphs},
 Discrete Math. \textbf{151} (1996), nos.~1--3, 155--160.
 \bibitem[M]{M} W. Meyer,
 \doi{10.1080/00029890.1973.11993408}{Equitable coloring},
 Amer. Math. Monthly \textbf{80} (1973), no.~8, 920--922.
-\bibitem[PW]{PW} Q. Peng and P. Wu,
+\bibitem[PW1]{PW} Q. Peng and P. Wu,
 Proof of the Chen--Lih--Wu conjecture on equitable coloring,
-Zenodo, December 2026, \doi{10.5281/zenodo.25111902}{doi:10.5281/zenodo.25111902}.
+Zenodo, December 2026, \doi{10.5281/zenodo.25153755}{doi:10.5281/zenodo.25153755}.
+\bibitem[PW2]{Alg} Q. Peng and P. Wu,
+Fast equitable coloring under the strict Ore bound and algorithms at equality,
+Zenodo, December 2026, \doi{10.5281/zenodo.25140776}{doi:10.5281/zenodo.25140776}.
 \end{thebibliography}}
 \end{document}

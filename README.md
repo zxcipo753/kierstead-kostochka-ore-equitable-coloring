@@ -1,6 +1,6 @@
 # Proof of the Kierstead–Kostochka Ore-Type Equitable Coloring Conjecture
 
-**Peiwei Wu and Qian Peng** · Version 2.0.0 · December 13, 2026  
+**Peiwei Wu and Qian Peng** · Version 2.0.1 · December 13, 2026  
 [Read the preprint](main.pdf) · [LaTeX source](main.tex) · [Lean 4 formalization](lean/) · [Supplementary Python program](verify_kk_ore_equitable.py)
 
 ## Lean 4 Formalization (100% End-to-End Quadruple-Kernel Verified)

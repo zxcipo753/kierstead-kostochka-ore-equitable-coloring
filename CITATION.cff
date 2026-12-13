@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "Please cite the preprint in preferred-citation when using this work."
 type: software
 title: "Proof of the Kierstead–Kostochka Ore-Type Equitable Coloring Conjecture"
-version: "2.0.0"
-date-released: "2026-12-13"
+version: "2.0.1"
+date-released: "2026-12-14"
 repository-code: "https://github.com/zxcipo753/kierstead-kostochka-ore-equitable-coloring"
 authors:
   - family-names: Wu
@@ -41,7 +41,7 @@ preferred-citation:
       email: qianpeng@student.unimelb.edu.au
       orcid: "https://orcid.org/0009-0009-2486-2485"
   year: 2026
-  version: "2.0.0"
-  date-released: "2026-12-13"
+  version: "2.0.1"
+  date-released: "2026-12-14"
   license: CC-BY-4.0
   filename: "main.pdf"

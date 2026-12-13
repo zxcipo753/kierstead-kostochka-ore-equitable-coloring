@@ -783,74 +783,68 @@ def example_test():
             counts["repairable equality examples"] += 1
 
 
-def effect(b, k, d, runs, modified=False):
-    if b == 2:
-        ell, den = 3, 3*k+4
-    else:
-        ell, den = b+2, (b-1)*(2*k+b)
-
-    def step(j):
-        if modified:
-            need((b, k) == (2, 3), "wrong cost change")
-            return Q(0) if j < 4 else Q(1, 8) if j == 4 else Q(1, 5)
-        return Q(max(0, j-ell), den)
-
-    down, up = step(d), step(d+1)
+def effect(b, k, d):
+    need(b >= 2 and k >= 1 and 0 <= d <= 2*b+k, "cost domain")
+    ell, den = (3, 3*k+4) if b == 2 else (b+2, (b-1)*(2*k+b))
+    def potential(z):
+        n = max(0, z-ell)
+        return Q(n*(n+1), 2*den)
+    down = potential(d) - potential(d-1)
+    up = potential(d+1) - potential(d)
     need(0 <= down <= up and (d > b+1 or down == 0), "convex increments")
-    return runs*d*down-b*(2*b+k-d)*up
+    return k*d*down-b*(2*b+k-d)*up
 
 
-def check_deficit(b, k, d, runs, modified):
-    delta = effect(b, k, d, runs, modified) - (d-2*b)
-    need(delta > -1, "loss of one unit", (b, k, d, runs, delta))
-    return delta
+def require_supply(eta, k, t, available, used):
+    need(eta in (0, 1) and k > eta and t >= 0, "activity")
+    need(available >= k-eta+t and 0 <= used <= available, "availability")
+    need(used >= available-(1-eta), "omissions")
+    need(used*(1+(t == 0)) >= k, "insufficient runs")
 
 
 def test_cost():
     for b in range(2, 43):
-        for k in range(2, 25):
+        for k in range(1, 25):
             ell = 3 if b == 2 else b+2
             den = 3*k+4 if b == 2 else (b-1)*(2*k+b)
             for d in range(2*b+k+1):
                 u = d-2*b
-                value = effect(b, k, d, k)
+                value = effect(b, k, d)
                 polynomial = (den*u + (k+b)*u*u
                               + (0 if b == 2 else b*k*(b-3)))
                 need(den*value == (polynomial if d >= ell else 0),
                      "cost identity")
                 need(value >= u and (u <= 0 or value > u), "insufficient payment")
                 counts["convex cost identities"] += 1
-                if b == 2 and k == 3:
-                    need(effect(b, k, d, 3, True) >= u, "modified full cost")
-                if d <= 2*b+1 and k in (2, 3):
-                    mod = b == 2 and k == 3
-                    delta = check_deficit(b, k, d, k-1, mod)
-                    if mod:
-                        need(delta >= -Q(1, 5), "modified lost run")
-                    if b >= 3 and d >= ell:
-                        expected = ((2-3*b)*u + (b+k-1)*u*u
-                                    + (-2*b if k == 2 else b*(b-5)))
-                        need(den*delta == expected, "deficit identity")
-                    counts["deficit cost identities"] += 1
-    for b in range(2, 61):
-        for a in range(2, 65):
-            for h in range(1, a):
-                # In all three uses k = degree of x - 2b + h - a + 2.
+                if k == 1:
+                    counts["active unit parameter"] += 1
+
+    # Test the minimum allowed number of used helpers, for both choices
+    # of eta. A sole available helper at eta = t = 0 must be used.
+    for a in range(2, 65):
+        for h in range(a):
+            for eta in range(2):
+                gamma = a-h-1-eta
+                if gamma < 0:
+                    continue
                 for t in range(4):
-                    k = min(h-t+1, 5)
-                    if k < 2:
-                        continue
-                    dx = k+2*b-h+a-2
-                    dv = 2*(a+b)-dx
-                    need(h-(dv-a-1-t) == k-1+t, "helper identity")
-                    need((k-1+t)*(1+(t == 0)) >= k, "request multiplicity")
-                    counts["helper lower bounds"] += 1
-            for j in range(1, a):
-                high = 2*b+a-j
-                need(high+a+j == 2*(a+b), "failed path degree")
-                if j < a-1:
-                    need(high > 2*b+1, "two witness levels")
-                counts["blocked exit degrees"] += 1
+                    for k in range(eta+1, h+eta-t+1):
+                        # Eliminate b using d(v) <= 2a - gamma - k.
+                        upper = 2*a-gamma-k
+                        lower = h-(upper-a-1-t)
+                        need(lower == k-eta+t, "helper identity")
+                        for m in {lower, min(h, lower+1), h}:
+                            sole = eta == t == 0 and m == 1
+                            used = m if eta or sole else m-1
+                            require_supply(eta, k, t, m, used)
+                            if sole:
+                                need(k == 1 and upper == a+h, "tight root")
+                                counts["sole helper profiles"] += 1
+                            counts["helper lower bounds"] += 1
+        for j in range(1, a-1):
+            # Subtract 2b from the witness degree in the proper subgroup.
+            need(2*a-1 + (a-j) > 2*a, "proper subgroup degree")
+            counts["proper subgroup degrees"] += 1
 
 
 def reached_exits(out, live):
@@ -907,12 +901,15 @@ def test_access_changes():
                     continue
                 counts["surviving exit patterns"] += 1
     for d in range(1, 201):
-        for j in range(1, d+1):
-            k = d+3-j
-            supplied = 2*(k-2)
-            need(supplied >= k or (j == d and k == 3 and supplied == 2),
-                 "bottom group deficit")
-            counts["bottom group losses"] += 1
+        for f in range(2, 22):
+            a = d+f+1
+            h = d+1
+            gamma = f-1
+            # The root and the direct witness would exceed the Ore limit.
+            root = a+h
+            need(a-h-1 == gamma and root + (a-d) == 2*a+1,
+                 "bottom group witness")
+            counts["bottom group witness bounds"] += 1
 
 
 def test_replay():
@@ -1035,7 +1032,7 @@ def polynomial(x):
 
 def convex_certificate(offset=3):
     b = Poly({(1, 0, 0): 1}) + 3
-    k = Poly({(0, 1, 0): 1}) + 2
+    k = Poly({(0, 1, 0): 1}) + 1
     u = Poly({(0, 0, 1): 1})
     d = 2 * b + u
     difference = k * d * (d - b - 2) - b * (2 * b + k - d) * (d - b - 1)
@@ -1045,8 +1042,8 @@ def convex_certificate(offset=3):
     need(difference == const + linear * u + square * u * u, "convex coefficient")
     for p in (const, linear, square):
         need(all(e[2] == 0 and x > 0 for e, x in p.items()), "sign")
-    need(linear.get((0, 0, 0), 0) == 14, "strict linear term")
-    need(square.get((0, 0, 0), 0) == 5, "positive quadratic term")
+    need(linear.get((0, 0, 0), 0) == 10, "strict linear term")
+    need(square.get((0, 0, 0), 0) == 4, "positive quadratic term")
     need(all(e[0] > 0 for e in const), "boundary b=3")
 
 
@@ -1054,14 +1051,9 @@ def coefficient_tests():
     convex_certificate()
     k = Poly({(0, 1, 0): 1})
     u = Poly({(0, 0, 1): 1})
-    b = Poly({(1, 0, 0): 1})
     need(k*(4+u)*(1+u)-2*(k-u)*(2+u) == (3*k+4)*u+(k+2)*u*u,
          "two-color coefficient")
-    need(2*(2*b+u)*(b-2+u)-b*(3-u)*(b-1+u)-(b-1)*(6+b)*u ==
-         b*(b-5)+(2-3*b)*u+(b+2)*u*u, "three-request loss")
-    need((2*b+u)*(b-2+u)-b*(2-u)*(b-1+u)-(b-1)*(4+b)*u ==
-         -2*b+(2-3*b)*u+(1+b)*u*u, "two-request loss")
-    counts["symbolic polynomial identities"] += 4
+    counts["symbolic polynomial identities"] += 2
 
 
 def balanced_search(g, r):
@@ -1416,7 +1408,7 @@ def double_replays():
 def run_controls():
     reject("Ore", ore, biclique(4, 1), 3)
     reject("Ore", ore, graph(7, [(0, i) for i in range(1, 7)]), 3)
-    reject("loss of one unit", check_deficit, 3, 3, 6, 0, False)
+    reject("insufficient runs", require_supply, 0, 1, 0, 1, 0)
     reject("exit mask", check_exit_mask, (0, 0), 0, 1)
     need(reached_exits((0, 0), 0) == 0, "false reachable name")
     reject("palette size", proper, biclique(3, 3), [[v] for v in range(6)], 3)
@@ -1436,9 +1428,9 @@ def run_controls():
     reject("reserve exhausted", reserve, 3, 2, [0, 1, 2], 0)
     reject("no representatives", common_lift, 3, (-2,-2,-2,2))
     reject("blocked exit", require_paths, (2, 1, 1), 4)
-    reject("loss of one unit", check_deficit, 2, 2, 5, 0, False)
-    reject("loss of one unit", check_deficit, 3, 3, 7, 0, False)
-    reject("wrong cost change", effect, 3, 3, 6, 3, True)
+    reject("omissions", require_supply, 1, 2, 0, 1, 0)
+    reject("activity", require_supply, 1, 1, 0, 1, 1)
+    reject("cost domain", effect, 3, 0, 6)
     reject("convex coefficient", convex_certificate, 4)
     reject("lost prescribed edge", shorten, graph(3, [(0, 2)]), 0, 1)
     reject("coincident ports", shorten, graph(3, [(0, 1), (0, 2), (1, 2)]), 0, 1)
@@ -1452,8 +1444,10 @@ def check_totals():
     expected = {
         "six-vertex Ore graphs": 13349, "six-vertex obstructions": 46,
         "complete bipartite examples": 896, "biclique vertex repairs": 924,
-        "convex cost identities": 54694, "deficit cost identities": 3772,
-        "symbolic polynomial identities": 4,
+        "convex cost identities": 56580, "active unit parameter": 1886,
+        "symbolic polynomial identities": 2, "sole helper profiles": 2016,
+        "helper lower bounds": 909266, "proper subgroup degrees": 1953,
+        "bottom group witness bounds": 4000,
         "surviving exit patterns": 46905, "closed failed groups": 19161,
         "decoded hard chains": 1662, "shared recipient histories": 2,
         "triangle mate orientations": 24, "prescribed path orders": 11464,
