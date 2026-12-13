@@ -1,0 +1,7 @@
+'KKOre.Audit.spec_gate_chen_lih_wu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KKOre.Audit.spec_gate_kierstead_kostochka_2008_thm1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KKOre.Audit.spec_gate_kierstead_kostochka_ore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KKOre.Audit.verified_bundle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KKOre.chen_lih_wu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KKOre.kierstead_kostochka_2008_thm1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KKOre.kierstead_kostochka_ore' depends on axioms: [propext, Classical.choice, Quot.sound]

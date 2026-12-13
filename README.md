@@ -1,7 +1,52 @@
 # Proof of the Kierstead–Kostochka Ore-Type Equitable Coloring Conjecture
 
-**Peiwei Wu and Qian Peng** · Version 1.1.0 · December 12, 2026  
-[Read the preprint](main.pdf) · [LaTeX source](main.tex) · [Supplementary Python program](verify_kk_ore_equitable.py)
+**Peiwei Wu and Qian Peng** · Version 2.0.0 · December 13, 2026  
+[Read the preprint](main.pdf) · [LaTeX source](main.tex) · [Lean 4 formalization](lean/) · [Supplementary Python program](verify_kk_ore_equitable.py)
+
+## Lean 4 Formalization (100% End-to-End Quadruple-Kernel Verified)
+
+All main theorems of the preprint are formally machine-checked end to end in **Lean 4 (`leanprover/lean4:v4.35.0`)** across **25 Lean files (43,055 lines)** with **`0 sorry`**, **`0 admit`**, **`0 custom axioms`**, **`0 native_decide`**, **`0 unsafe`**, and **`0` compiler warnings**. Every exported declaration depends solely on the three standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and passes independent quadruple-kernel verification across all **18,183 exported declarations**:
+
+| Checker | Scope | Result | Time |
+| --- | --- | --- | --- |
+| `lake --wfail build KKOre` (`lean4:v4.35.0`) | All 25 Lean files (43,055 lines) | PASS (0 warnings) | 1.72 s (cached) |
+| `leanchecker --from-export` | All 18,183 exported declarations | PASS (0 errors) | 66.90 s |
+| `leanchecker-paranoid --from-export` | All 18,183 exported declarations | PASS (0 errors) | 84.15 s |
+| Rust `nanoda_bin` (4 threads) | All 18,183 exported declarations | PASS (0 errors) | 17.87 s |
+
+### Verified Main Declarations and `rfl` Specification Gates
+
+| Declaration | Role | Source | Axioms |
+| --- | --- | --- | --- |
+| `KKOre.kierstead_kostochka_ore` | Main Theorem (Kierstead–Kostochka Conjecture 3, $r \ge 3$) | [Main.lean](lean/KKOre/Main.lean) | `propext`, `Classical.choice`, `Quot.sound` |
+| `KKOre.chen_lih_wu` | Corollary (Chen–Lih–Wu Conjecture, $r \ge 3$) | [Main.lean](lean/KKOre/Main.lean) | `propext`, `Classical.choice`, `Quot.sound` |
+| `KKOre.kierstead_kostochka_2008_thm1` | Corollary (Kierstead–Kostochka Theorem 1, $r \ge 2$) | [Main.lean](lean/KKOre/Main.lean) | `propext`, `Classical.choice`, `Quot.sound` |
+| `KKOre.Audit.spec_gate_kierstead_kostochka_ore` | Definitional `rfl` equivalence to expanded Mathlib statement | [Audit.lean](lean/KKOre/Audit.lean) | `propext`, `Classical.choice`, `Quot.sound` |
+| `KKOre.Audit.spec_gate_chen_lih_wu` | Definitional `rfl` equivalence to expanded Mathlib statement | [Audit.lean](lean/KKOre/Audit.lean) | `propext`, `Classical.choice`, `Quot.sound` |
+| `KKOre.Audit.spec_gate_kierstead_kostochka_2008_thm1` | Definitional `rfl` equivalence to expanded Mathlib statement | [Audit.lean](lean/KKOre/Audit.lean) | `propext`, `Classical.choice`, `Quot.sound` |
+| `KKOre.Audit.verified_bundle` | Combined conjunction of all three main theorems | [Audit.lean](lean/KKOre/Audit.lean) | `propext`, `Classical.choice`, `Quot.sound` |
+
+Audit artifacts tracked in `lean/`: [lean_audit_report.json](lean/lean_audit_report.json), [nanoda_report.txt](lean/nanoda_report.txt), [axioms_report.txt](lean/axioms_report.txt), and [check_lean.py](lean/check_lean.py). The complete standalone kernel-replay archive `kk_ore_export.ndjson.gz` (34 MiB, SHA-256 `f14b38aa8bb902406b45256190d8e2811ee330d817e07ad8b67c76d894e94c52`; uncompressed NDJSON SHA-256 `d568fea6e8a10d1e953205a652250a91f4b1ddb4a971b8751b2dc8c7dd5f4ffb`) is attached to the GitHub Release and Zenodo deposit.
+
+### Reproducing the Lean 4 Build and Quadruple-Kernel Audit
+
+```sh
+cd lean
+lake --wfail build KKOre
+python3 check_lean.py \
+  --json-out lean_audit_report.json \
+  --nanoda-out nanoda_report.txt \
+  --axioms-out axioms_report.txt \
+  --archive kk_ore_export.ndjson.gz
+```
+
+To replay the published standalone export `kk_ore_export.ndjson.gz` directly without rebuilding Mathlib:
+
+```sh
+gunzip -k kk_ore_export.ndjson.gz
+leanchecker --from-export kk_ore_export.ndjson
+leanchecker-paranoid --from-export kk_ore_export.ndjson
+```
 
 ## The result
 
@@ -22,7 +67,7 @@ At order $rs$ a near coloring has one class of size $s-1$, one of size $s+1$, an
 | 11–12 | Table 1 lists the helper choices and fixed data for (12). The paths to the vacancy limit the loss of runs. When $a=2$ one surviving exit suffices. |
 | 13 | With the reserve fixed, the comparison proves (18). Allowing the reserve to move in the final count forces $2b+1$ common neighbors of its $2a-1$ vertices. |
 
-## Reproduction
+## Reproduction (PDF and Python checks)
 
 The bibliography and the two vector figures are in the LaTeX file. Build with Tectonic from the directory containing it.
 
@@ -30,7 +75,7 @@ The bibliography and the two vector figures are in the LaTeX file. Build with Te
 tectonic --keep-logs main.tex
 ```
 
-The program uses Python 3.9 or later and the standard library. It runs in a single process, takes no input files and reads its own source for the syntax audit.
+The supplementary Python program uses Python 3.9 or later and the standard library. It runs in a single process, takes no input files and reads its own source for the syntax audit.
 
 ```sh
 set -eu
@@ -67,6 +112,6 @@ These families overlap. The generated exchanges model local incidences. The manu
 - [Peiwei Wu](https://orcid.org/0009-0008-3096-1669)
 - [Qian Peng](https://orcid.org/0009-0009-2486-2485), corresponding author · [qianpeng@student.unimelb.edu.au](mailto:qianpeng@student.unimelb.edu.au)
 
-MSC 2020 · 05C15. The [citation file](CITATION.cff) gives the preferred manuscript citation. The [deposit metadata](.zenodo.json) lists the related papers.
+MSC 2020 · 05C15. Zenodo concept DOI: [10.5281/zenodo.25112948](https://doi.org/10.5281/zenodo.25112948). The [citation file](CITATION.cff) gives the preferred manuscript citation. The [deposit metadata](.zenodo.json) lists the related papers.
 
-The manuscript, figures and documentation use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The verification program uses the [MIT License](LICENSE).
+The manuscript, figures and documentation use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The Lean 4 formalization and Python verification program use the [MIT License](LICENSE).

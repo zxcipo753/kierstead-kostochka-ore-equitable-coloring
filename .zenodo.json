@@ -3,8 +3,8 @@
   "resource_type": {
     "id": "publication-preprint"
   },
-  "publication_date": "2026-12-12",
-  "version": "1.1.0",
+  "publication_date": "2026-12-13",
+  "version": "2.0.0",
   "publisher": "Zenodo",
   "creators": [
     {
@@ -55,7 +55,7 @@
       }
     }
   ],
-  "description": "Let r ≥ 3 be an integer. A finite simple graph in which the degrees at the ends of every edge sum to at most 2r admits an equitable r-coloring unless a component is a clique of order r + 1 or a complete bipartite graph with two odd shores of total size 2r. This proves Conjecture 3 of Kierstead and Kostochka. The maximum-degree specialization gives the Chen–Lih–Wu conjecture. At order rs, start with one color class of size s − 1, one of size s + 1 and all others of size s. Let a be the maximum number of classes that can reach the short class by directed moves, and put b = r − a. For b = 1, a matching argument forces a complete bipartite component with shores of sizes 3 and 2r − 3. For b ≥ 2, a local degree count and a convex cost for exchanges identify 2a − 1 vertices with a common neighbor. Repeating the count with these vertices set aside forces 2b + 1 common neighbors and determines the second shore.",
+  "description": "Let r ≥ 3 be an integer. A finite simple graph in which the degrees at the ends of every edge sum to at most 2r admits an equitable r-coloring unless a component is a clique of order r + 1 or a complete bipartite graph with two odd shores of total size 2r. This proves Conjecture 3 of Kierstead and Kostochka. The maximum-degree specialization gives the Chen–Lih–Wu conjecture. At order rs, start with one color class of size s − 1, one of size s + 1 and all others of size s. Let a be the maximum number of classes that can reach the short class by directed moves, and put b = r − a. For b = 1, a matching argument forces a complete bipartite component with shores of sizes 3 and 2r − 3. For b ≥ 2, a local degree count and a convex cost for exchanges identify 2a − 1 vertices with a common neighbor. Repeating the count with these vertices set aside forces 2b + 1 common neighbors and determines the second shore. The deposit is accompanied by the complete Lean 4 proof source archive (25 files, 43,055 lines) and an independent kernel-replay export checked over 18,183 declarations with standard Lean axioms only.",
   "subjects": [
     {
       "subject": "Equitable coloring"
@@ -74,6 +74,12 @@
     },
     {
       "subject": "Clique factors"
+    },
+    {
+      "subject": "Lean 4"
+    },
+    {
+      "subject": "Formal verification"
     },
     {
       "subject": "05C15"
